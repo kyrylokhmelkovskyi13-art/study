@@ -2,10 +2,23 @@ const KEY = "void-study-grades-v1";
 const $ = (selector) => document.querySelector(selector);
 let grades = load();
 
+function normalizeGrade(item) {
+  const score = Number(item.score);
+  // Older backups used a 0–100 score without a maximum field.
+  const maxScore = Number(item.maxScore ?? 100);
+  if (!Number.isFinite(score) || !Number.isFinite(maxScore) || maxScore <= 0 || score < 0 || score > maxScore) return null;
+  return {
+    subject: String(item.subject || ""),
+    title: String(item.title || ""),
+    score,
+    maxScore,
+    date: String(item.date || "")
+  };
+}
 function load() {
   try {
     const value = JSON.parse(localStorage.getItem(KEY) || "[]");
-    return Array.isArray(value) ? value : [];
+    return Array.isArray(value) ? value.map(normalizeGrade).filter(Boolean) : [];
   } catch { return []; }
 }
 function save() {
@@ -14,7 +27,8 @@ function save() {
 }
 function average(items) {
   if (!items.length) return "—";
-  return (items.reduce((sum, item) => sum + item.score, 0) / items.length).toFixed(2);
+  const total = items.reduce((sum, item) => sum + (item.score / item.maxScore) * 12, 0);
+  return (total / items.length).toFixed(2) + "/12";
 }
 function render() {
   const subjects = [...new Set(grades.map(g => g.subject))].sort();
@@ -28,7 +42,7 @@ function render() {
   }).join("") : '<div class="empty"><div class="empty-icon">✦</div><h3>Your subjects will appear here</h3><p>Add a grade to start your personal overview.</p></div>';
   $("#gradeRows").innerHTML = grades.length ? [...grades].reverse().map((g, reverseIndex) => {
     const index = grades.length - 1 - reverseIndex;
-    return '<tr><td>' + escapeHtml(g.subject) + '</td><td>' + escapeHtml(g.title) + '</td><td>' + g.score + '</td><td>' + escapeHtml(g.date || "—") + '</td><td><button class="delete" data-delete="' + index + '" aria-label="Delete grade">×</button></td></tr>';
+    return '<tr><td>' + escapeHtml(g.subject) + '</td><td>' + escapeHtml(g.title) + '</td><td>' + g.score + '/' + g.maxScore + '</td><td>' + escapeHtml(g.date || "—") + '</td><td><button class="delete" data-delete="' + index + '" aria-label="Delete grade">×</button></td></tr>';
   }).join("") : '<tr><td colspan="5" class="table-empty">No grades added yet.</td></tr>';
   $("#gradeRows").querySelectorAll("[data-delete]").forEach(button => button.addEventListener("click", () => {
     grades.splice(Number(button.dataset.delete), 1); save();
@@ -42,10 +56,12 @@ $("#gradeForm").addEventListener("submit", event => {
   const subject = $("#subjectInput").value.trim();
   const title = $("#titleInput").value.trim();
   const score = Number($("#scoreInput").value);
+  const maxScore = Number($("#maxScoreInput").value);
   const date = $("#dateInput").value;
-  if (!subject || !title || !Number.isFinite(score) || score < 0 || score > 100) return;
-  grades.push({ subject, title, score, date });
+  if (!subject || !title || !Number.isFinite(score) || !Number.isFinite(maxScore) || maxScore <= 0 || score < 0 || score > maxScore) return;
+  grades.push({ subject, title, score, maxScore, date });
   event.target.reset();
+  $("#maxScoreInput").value = "12";
   save();
 });
 $("#exportButton").addEventListener("click", () => {
@@ -60,13 +76,16 @@ $("#importFile").addEventListener("change", async event => {
   const file = event.target.files[0]; if (!file) return;
   try {
     const parsed = JSON.parse(await file.text());
-    if (!Array.isArray(parsed) || parsed.some(g => typeof g.subject !== "string" || typeof g.title !== "string" || !Number.isFinite(g.score) || g.score < 0 || g.score > 100)) throw new Error("Invalid format");
-    grades = parsed.map(g => ({subject:g.subject, title:g.title, score:g.score, date:String(g.date || "")}));
+    if (!Array.isArray(parsed)) throw new Error("Invalid format");
+    const imported = parsed.map(normalizeGrade);
+    if (imported.some(g => !g || !g.subject || !g.title)) throw new Error("Invalid format");
+    grades = imported;
     save();
-  } catch { alert("Could not import this file. Choose a VOID STUDY JSON export."); }
+  } catch { alert("Could not import this file. Choose a valid VOID STUDY JSON export."); }
   event.target.value = "";
 });
 $("#clearButton").addEventListener("click", () => {
   if (confirm("Delete all locally saved grades from this browser?")) { grades = []; save(); }
 });
+$("#maxScoreInput").value = "12";
 render();
