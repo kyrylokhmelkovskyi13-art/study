@@ -11,19 +11,21 @@
     <header>
       <div class="brand-mark">V</div>
       <div><h1>VOID STUDY</h1><p>Your study space</p></div>
-      <span class="status">LOCAL</span>
+      <span class="status">READ ONLY</span>
     </header>
     <section class="hero">
-      <p class="eyebrow">ACADEMIC OVERVIEW</p>
-      <h2>Your progress,<br><span>in one place.</span></h2>
-      <p class="muted">A lightweight companion for your personal study dashboard.</p>
+      <p class="eyebrow">GOOGLE CLASSROOM</p>
+      <h2>Your grades,<br><span>one export away.</span></h2>
+      <p class="muted">Read-only access. This extension cannot change grades or submit schoolwork.</p>
     </section>
     <section class="stats">
-      <article><span>Average</span><strong>—</strong><small>Not connected</small></article>
-      <article><span>Subjects</span><strong>—</strong><small>Waiting for sync</small></article>
+      <article><span>Courses found</span><strong id="courseCount">—</strong></article>
+      <article><span>Graded items</span><strong id="gradeCount">—</strong></article>
     </section>
-    <button id="openDashboard" type="button">Dashboard setup <span>↗</span></button>
-    <p id="extensionStatus" class="notice" role="status" aria-live="polite">No account access, background service, or data sync is active in this preview.</p>
+    <button id="syncButton" type="button">Connect &amp; read grades</button>
+    <button id="exportButton" type="button" disabled>Download grades backup</button>
+    <p id="extensionStatus" class="notice" role="status" aria-live="polite">Google OAuth setup is required before connecting.</p>
+    <p class="footnote">No background polling. Data is fetched only when you press Connect.</p>
   </main>
   <script src="popup.js"></script>
 </body>
