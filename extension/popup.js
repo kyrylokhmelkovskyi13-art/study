@@ -6,6 +6,14 @@ let exportRows = [];
 
 const API = "https://classroom.googleapis.com/v1";
 const PAGE_SIZE = 100;
+const oauthClientId = chrome.runtime.getManifest().oauth2?.client_id || "";
+const oauthConfigured = oauthClientId.endsWith(".apps.googleusercontent.com") &&
+  !oauthClientId.includes("REPLACE_WITH");
+
+if (!oauthConfigured) {
+  syncButton.disabled = true;
+  setStatus("Setup required: add your Google OAuth client ID to extension/manifest.json using the setup guide.");
+}
 
 function setStatus(message) {
   status.textContent = message;
