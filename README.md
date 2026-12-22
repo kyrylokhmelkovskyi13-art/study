@@ -2,43 +2,26 @@
 
 A personal study dashboard with a Chrome extension and a hosted website.
 
-## Project layout
-- `extension/` — Chrome Manifest V3 extension (local unpacked install).
-- `website/` — static dashboard frontend for Render.
-- `server/` — Node.js API service for future authorized sync.
-- `docs/` — setup and security notes.
+## Current Gmail capture mode
+- Open Gmail in Chrome and open a Google Classroom notification email.
+- The extension reads only message content rendered in the open Gmail page and saves extracted information in `chrome.storage.local` on this device.
+- Reopening Gmail and opening new Classroom messages adds them to the same local collection. Existing records are deduplicated.
+- Use the extension popup to export a JSON backup. The existing website gradebook still has its own import flow; Gmail mail records are not yet automatically merged into the website gradebook.
+- No Google Cloud project, Gmail API, OAuth client, Gmail password, server, or background polling is used by this capture mode.
 
-## Current status
-- The website gradebook works locally and supports JSON backup import/export.
-- The Chrome extension now contains a manual, read-only Google Classroom export flow.
-- Classroom sync will not work until a Google OAuth client ID is configured in `extension/manifest.json` and the school account grants the requested scopes.
-- The extension downloads a JSON backup; import it into the website gradebook. It does not silently upload grades to Render.
-- School-managed Google accounts may require administrator approval. Do not bypass school restrictions.
+## Important limitations
+- Gmail does not expose the entire mailbox to a normal page content script. VOID STUDY can read full content only for Classroom messages that Gmail has rendered, typically after you open the message/thread. It does not silently crawl every old email or access unopened messages.
+- The Gmail interface can change, which may require updating the message selectors/parser.
+- Grade and comment formats vary by notification type. Review exported data before relying on it; parser extraction is best-effort.
+- The extension works while Gmail is open. Saved data remains in Chrome extension storage after closing the tab/browser, but clearing extension data or removing the browser profile can erase it. Export backups regularly.
+- The extension requests access to `https://mail.google.com/*` so its content script can inspect the rendered Gmail page. It does not send message content anywhere.
+- Only use this with an account and school data you are permitted to access. Do not export or share classmates' private information.
 
-## Local data and Render
-- The current gradebook saves grades in this browser's local storage. A Render restart or sleep does not erase that browser storage because the grades are not stored on Render.
-- Clearing browser site data, using a different browser/profile/device, or losing the browser profile can remove local grades. Use **Export backup** regularly and keep the JSON file somewhere safe.
-- A Render Static Site serves files and does not run a sleeping application process. A free Render Web Service is a different product and may spin down after inactivity; the current local gradebook does not depend on it.
-- The gradebook stores each result as earned points / maximum points (for example, 12/12 or 8/10) and converts each item to a 12-point scale when calculating its simple average.
-- Never commit Google client secrets, access tokens, refresh tokens, real grades, student names, or school account identifiers.
-- The repository is currently public, so it must contain source code only.
-- A Chrome extension ID is not authentication. Before syncing personal data, the server must require a short-lived enrollment code and a revocable device credential, and validate every request.
-- The website must not contain real student data in public HTML or client-side demo files.
-- Use HTTPS for all deployed services.
+## Install
+1. Open `chrome://extensions`.
+2. Enable Developer mode.
+3. Choose **Load unpacked** and select the repository's `extension` folder.
+4. Open Gmail, open a Classroom email, then open the VOID STUDY extension popup to see the saved count and export data.
 
-## Local preview
-Open `website/index.html` in a browser.
-
-### Configure Google Classroom access
-Follow [the Classroom setup guide](docs/CLASSROOM_SETUP.md). Until a valid OAuth client ID is configured, the extension cannot connect.
-
-For the extension, open `chrome://extensions`, enable Developer mode, choose **Load unpacked**, and select the `extension` folder. If Chrome is managed and blocks local extensions, ask the administrator; do not bypass school controls.
-
-## Render
-The `server/` folder is prepared for a future Render Web Service. The `website/` folder can be deployed as a Render Static Site with publish directory `website`.
-
-## Next steps
-1. Configure and test the read-only Classroom export using the setup guide.
-2. Confirm the school account permits the Classroom API scopes.
-3. Improve grade matching and duplicate handling after testing with real course data.
-4. Keep private grades local unless a secure private-sync design is explicitly needed.
+## Website data
+The website gradebook continues to store manually entered/imported grades in this browser's local storage. The Gmail reader currently keeps its own local message archive and export file; it does not upload grades to Render or automatically modify the website gradebook.
