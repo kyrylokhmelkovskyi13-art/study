@@ -259,7 +259,7 @@ function render() {
   renderActivity();
   renderJournal();
   const late = classroomItems.filter(item => item.dueDate && item.dueDate < dateKey(new Date())).length;
-  const lateMetric = $("#lateCount"); if (lateMetric) lateMetric.textContent = late;
+  if (lateMetric) lateMetric.textContent = late;
 }
 function renderJournal() {
   const host = $("#journalMatrix"); if (!host) return;
