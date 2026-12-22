@@ -120,7 +120,7 @@ function renderActivity() {
 function renderCalendar() {
   const title = $("#calendarTitle"), grid = $("#calendarGrid");
   if (!title || !grid) return;
-  title.textContent = calendarMonth.toLocaleDateString(undefined, { month: "long", year: "numeric" });
+  title.textContent = calendarMonth.toLocaleDateString("uk-UA", { month: "long", year: "numeric" });
   const first = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth(), 1);
   const offset = (first.getDay() + 6) % 7;
   const start = new Date(first);
@@ -145,7 +145,7 @@ function renderCalendar() {
   }));
   const label = $("#selectedDateLabel");
   const todayLabel = $("#selectedDateLabel")?.nextElementSibling;
-  if (label) label.textContent = selectedCalendarDate.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric", year: "numeric" });
+  if (label) label.textContent = selectedCalendarDate.toLocaleDateString("uk-UA", { weekday: "short", month: "short", day: "numeric", year: "numeric" });
   if (todayLabel) todayLabel.hidden = selectedKey !== todayKey;
 }
 $("#calendarPrev")?.addEventListener("click", () => { calendarMonth.setMonth(calendarMonth.getMonth() - 1); renderCalendar(); });
