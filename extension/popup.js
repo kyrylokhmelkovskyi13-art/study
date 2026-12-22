@@ -115,3 +115,17 @@ exportButton.addEventListener("click", () => {
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 });
+
+
+document.getElementById("disconnectButton").addEventListener("click", async () => {
+  try {
+    await chrome.identity.clearAllCachedAuthTokens();
+    exportRows = [];
+    exportButton.disabled = true;
+    document.getElementById("courseCount").textContent = "—";
+    document.getElementById("gradeCount").textContent = "—";
+    setStatus("Google access disconnected from this extension. You can connect again whenever you choose.");
+  } catch {
+    setStatus("Could not clear the Google authorization cache. Try again in Chrome.");
+  }
+});
