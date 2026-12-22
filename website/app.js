@@ -64,18 +64,6 @@ function renderTasks() {
     tasks = tasks.filter(item => item.id !== button.dataset.taskDelete); saveTasks();
   }));
 }
-$("#taskForm")?.addEventListener("submit", event => {
-  event.preventDefault();
-  const title = $("#taskTitle").value.trim();
-  const subject = $("#taskSubject").value.trim();
-  const date = $("#taskDate").value;
-  const time = $("#taskTime").value;
-  if (!title || !parseLocalDate(date)) return;
-  tasks.push({ id: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random()), title, subject, date, time, done: false, createdAt: new Date().toISOString() });
-  event.target.reset();
-  $("#taskDate").value = dateKey(new Date());
-  saveTasks();
-});
 function loadClassroomItems() {
   try { const value = JSON.parse(localStorage.getItem(MAIL_KEY) || "[]"); return Array.isArray(value) ? value : []; } catch { return []; }
 }
@@ -222,7 +210,7 @@ function renderCalendar() {
     if (date.getMonth() !== calendarMonth.getMonth()) classes.push("muted-day");
     if (key === todayKey) classes.push("today");
     if (key === selectedKey) classes.push("selected");
-    if (tasks.some(task => task.date === key && !task.done)) classes.push("has-task");
+
     cells.push(`<button type="button" class="${classes.join(" ")}" data-date="${key}" aria-label="${date.toLocaleDateString()}">${date.getDate()}</button>`);
   }
   grid.innerHTML = cells.join("");
@@ -340,7 +328,4 @@ function setTab(tab) {
   history.replaceState(null, "", "#" + tab);
 }
 document.querySelectorAll("[data-tab]").forEach(link => link.addEventListener("click", event => { event.preventDefault(); setTab(link.dataset.tab); }));
-$("#continueButton")?.addEventListener("click", () => { $("#welcomeScreen").hidden = true; $("#appShell").hidden = false; setTab("home"); localStorage.setItem("void-study-welcome-seen","1"); });
-if (localStorage.getItem("void-study-welcome-seen") === "1") { $("#welcomeScreen").hidden = true; $("#appShell").hidden = false; }
-else { $("#appShell").hidden = true; }
-setTab(location.hash.slice(1) in {home:1,journal:1,assignments:1} ? location.hash.slice(1) : "home");
+$("#continueButton")?.addEventListener("click", () => { $("#welcomeScreen").hidden = true; $("#appShell").hidden = false; setTab("home"); });
