@@ -237,24 +237,35 @@ $("#gradeForm").addEventListener("submit", event => {
   save();
 });
 $("#exportButton").addEventListener("click", () => {
-  const blob = new Blob([JSON.stringify(grades, null, 2)], {type:"application/json"});
+  const backup = { app: "VOID STUDY", version: 2, exportedAt: new Date().toISOString(), grades, tasks, classroomItems };
+  const blob = new Blob([JSON.stringify(backup, null, 2)], {type:"application/json"});
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
-  link.href = url; link.download = "void-study-grades.json"; link.click();
-  URL.revokeObjectURL(url);
+  link.href = url; link.download = "void-study-backup.json"; link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 });
 $("#importButton").addEventListener("click", () => $("#importFile").click());
 $("#importFile").addEventListener("change", async event => {
   const file = event.target.files[0]; if (!file) return;
   try {
     const parsed = JSON.parse(await file.text());
-    if (!Array.isArray(parsed)) throw new Error("Invalid format");
-    const imported = parsed.map(normalizeGrade);
-    if (imported.length > 5000 || imported.some(g => !g || !g.subject || !g.title)) throw new Error("Invalid format");
-    if (!confirm("Імпортувати " + imported.length + " оцінок? Це замінить оцінки, які зараз збережені в цьому браузері. Спочатку експортуй резервну копію, якщо хочеш їх зберегти.")) return;
-    grades = imported;
+    const isLegacy = Array.isArray(parsed);
+    const importedGrades = (isLegacy ? parsed : parsed?.grades);
+    if (!Array.isArray(importedGrades)) throw new Error("Invalid format");
+    const normalized = importedGrades.map(normalizeGrade);
+    if (normalized.length > 5000 || normalized.some(g => !g || !g.subject || !g.title)) throw new Error("Invalid grades");
+    const importedTasks = isLegacy ? [] : (Array.isArray(parsed.tasks) ? parsed.tasks : []);
+    if (importedTasks.length > 2000 || importedTasks.some(t => !t || typeof t.title !== "string" || !/^\\d{4}-\\d{2}-\\d{2}$/.test(t.date))) throw new Error("Invalid tasks");
+    const importedMail = isLegacy ? [] : (Array.isArray(parsed.classroomItems) ? parsed.classroomItems : []);
+    if (importedMail.length > 5000) throw new Error("Invalid mail archive");
+    if (!confirm("Імпортувати резервну копію? Поточні оцінки, завдання та локальний архів Classroom буде замінено.")) return;
+    grades = normalized;
+    tasks = importedTasks.map(t => ({ id: String(t.id || (Date.now() + Math.random())), title: t.title.slice(0,100), subject: String(t.subject || "").slice(0,70), date: t.date, time: String(t.time || ""), done: Boolean(t.done), createdAt: String(t.createdAt || "") }));
+    classroomItems = importedMail.filter(item => item && typeof item.id === "string").slice(-500);
     save();
-  } catch { alert("Не вдалося імпортувати файл. Вибери коректну JSON-копію VOID STUDY."); }
+    saveTasks();
+    saveClassroomItems();
+  } catch { alert("Не вдалося імпортувати файл. Вибери коректну резервну копію VOID STUDY або старий файл оцінок JSON."); }
   event.target.value = "";
 });
 $("#clearButton").addEventListener("click", () => {
