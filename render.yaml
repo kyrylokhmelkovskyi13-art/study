@@ -1,0 +1,7 @@
+services:
+  - type: web
+    name: void-study
+    runtime: static
+    rootDir: website
+    buildCommand: echo "Static site - no build required"
+    staticPublishPath: .
