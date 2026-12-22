@@ -34,3 +34,15 @@ The website gradebook continues to store manually entered/imported grades in thi
 4. After deployment, open the site in the same Chrome profile where VOID STUDY is installed. The dashboard will request a local sync automatically; you can also press **Sync from Gmail**.
 
 The extension bridge is restricted to the configured site origin. Synced school data stays in Chrome local storage and is not sent to Render.
+
+
+## Website features
+- Ukrainian-language dashboard with subject summaries, gradebook, activity heatmap, and monthly calendar.
+- Local task planner with due dates, optional times/subjects, completion status, and deletion. Tasks are stored in this browser and marked on the calendar.
+- Full website backup includes grades, planner tasks, and the website's locally imported Classroom archive. The importer also accepts the older grades-only JSON format.
+- The Chrome extension popup is available in Ukrainian in version 0.5.0.
+
+## Privacy and sync boundaries
+- Website grades, planner tasks, and imported Classroom archive stay in the website origin's browser local storage.
+- Gmail message capture remains local to Chrome extension storage. The website bridge copies the archive into website local storage only when the user opens the dashboard in the same Chrome profile.
+- The extension reads only Gmail rows and message bodies that Gmail has rendered. It cannot guarantee complete mailbox access or retrieve every unopened email.
