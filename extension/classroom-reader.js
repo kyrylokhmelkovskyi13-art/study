@@ -8,7 +8,7 @@
   let queued = false;
   const clean = value => String(value || "").replace(/[\t\r ]+/g," ").replace(/\n+/g," ").trim();
   const visible = node => !!(node && (node.offsetWidth || node.offsetHeight || node.getClientRects().length));
-  const isAllTasksPage = () => /\\/u\\/\\d+\\/(?:w\\/[^/]+\\/)?t\\/all\\/?$/.test(location.pathname);
+  const isAllTasksPage = () => /\/u\/\d+\/(?:w\/[^/]+\/)?t\/all\/?$/.test(location.pathname);
 
   function findCard(anchor) {
     let node = anchor;
