@@ -30,7 +30,7 @@
       <p class="nav-label">НАВЧАННЯ</p>
       <a href="#subjects" class="course-link"><span class="course-dot violet"></span>Мої предмети</a>
       <a href="#grades" class="course-link"><span class="course-dot blue"></span>Журнал оцінок</a>
-      <a href="#classroom" class="course-link"><span class="course-dot pink"></span>Класна кімната feed</a>
+      <a href="#classroom" class="course-link"><span class="course-dot pink"></span>Стрічка Classroom</a>
       <a href="#subjects" class="show-more">Усі предмети ↗</a>
     </div>
     <div class="sidebar-bottom">
@@ -42,22 +42,22 @@
   <main class="content">
     <header class="top">
       <div><p class="eyebrow">ТВІЙ НАВЧАЛЬНИЙ ПРОСТІР</p><h1>Панель керування</h1><p class="muted">Усе найважливіше про твій навчальний прогрес.</p></div>
-      <div class="top-actions"><span class="connection"><i></i>ЛОКАЛЬНИЙ РЕЖИМ</span><button id="syncКласна кімнатаButton" class="primary-button" type="button"><span>↻</span> Sync Класна кімната</button></div>
+      <div class="top-actions"><span class="connection"><i></i>ЛОКАЛЬНИЙ РЕЖИМ</span><button id="syncClassroomButton" class="primary-button" type="button"><span>↻</span> Синхронізувати Classroom</button></div>
     </header>
 
     <div class="dashboard-grid">
       <div class="main-column">
         <section class="panel engagement" id="analytics">
           <div class="panel-heading"><div><p class="eyebrow">ТВОЯ РЕГУЛЯРНІСТЬ</p><h2>Активність за тиждень</h2></div><span class="subtle-tag">ОСТАННІ 7 ТИЖНІВ</span></div>
-          <div class="heatmap-wrap"><div class="day-labels"><span>Пн</span><span>Ср</span><span>Пт</span><span>Нд</span></div><div id="activityGrid" class="heatmap" aria-label="Study activity over the last seven weeks"></div></div>
-          <div class="heatmap-footer"><span id="activityНдmmary">Your study activity will appear here as you add grades.</span><div class="legend"><span>Less</span><i class="level-0"></i><i class="level-1"></i><i class="level-2"></i><i class="level-3"></i><i class="level-4"></i><span>Пнre</span></div></div>
+          <div class="heatmap-wrap"><div class="day-labels"><span>Пн</span><span>Ср</span><span>Пт</span><span>Нд</span></div><div id="activityGrid" class="heatmap" aria-label="Навчальна активність за останні сім тижнів"></div></div>
+          <div class="heatmap-footer"><span id="activitySummary">Тут з’являтиметься твоя навчальна активність, коли додаватимеш оцінки.</span><div class="legend"><span>Менше</span><i class="level-0"></i><i class="level-1"></i><i class="level-2"></i><i class="level-3"></i><i class="level-4"></i><span>Більше</span></div></div>
         </section>
 
         <section class="metrics" aria-label="Навчальна статистика">
           <article class="metric-card metric-featured"><div class="metric-top"><span>Середній бал</span><span class="metric-icon">◈</span></div><strong id="overallAverage">—</strong><small>На основі збережених оцінок</small><div class="metric-spark"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></article>
-          <article class="metric-card"><div class="metric-top"><span>Предмети</span><span class="metric-icon blue-icon">▦</span></div><strong id="subjectCount">0</strong><small id="subjectНдmmary">Предметів поки немає</small><div class="metric-bottom-line"></div></article>
+          <article class="metric-card"><div class="metric-top"><span>Предмети</span><span class="metric-icon blue-icon">▦</span></div><strong id="subjectCount">0</strong><small id="subjectSummary">Предметів поки немає</small><div class="metric-bottom-line"></div></article>
           <article class="metric-card"><div class="metric-top"><span>Оцінені роботи</span><span class="metric-icon pink-icon">✧</span></div><strong id="gradeCount">0</strong><small>Збережені завдання та контрольні</small><div class="metric-bottom-line pink-line"></div></article>
-          <article class="metric-card"><div class="metric-top"><span>Класна кімната messages</span><span class="metric-icon green-icon">✉</span></div><strong id="classroomCount">0</strong><small>Синхронізовано в цьому браузері</small><div class="metric-bottom-line green-line"></div></article>
+          <article class="metric-card"><div class="metric-top"><span>Повідомлення Classroom</span><span class="metric-icon green-icon">✉</span></div><strong id="classroomCount">0</strong><small>Синхронізовано в цьому браузері</small><div class="metric-bottom-line green-line"></div></article>
         </section>
 
         <section id="subjects" class="section">
@@ -66,7 +66,7 @@
         </section>
 
         <section id="classroom" class="section">
-          <div class="section-heading"><div><p class="eyebrow">ПІДКЛЮЧЕННЯ GMAIL</p><h2>Класна кімната inbox</h2></div><span class="subtle-tag">ЛОКАЛЬНА СИНХРОНІЗАЦІЯ</span></div>
+          <div class="section-heading"><div><p class="eyebrow">ПІДКЛЮЧЕННЯ GMAIL</p><h2>Повідомлення Classroom</h2></div><span class="subtle-tag">ЛОКАЛЬНА СИНХРОНІЗАЦІЯ</span></div>
           <p id="syncStatus" class="privacy-note">Підключи розширення VOID STUDY у цьому самому профілі браузера.</p>
           <div id="classroomItems" class="classroom-list"></div>
         </section>
@@ -102,7 +102,7 @@
         </section>
 
         <section class="brand-panel" id="settings"><div class="brand-mark">V</div><div><strong>VOID STUDY</strong><small>ОСОБИСТИЙ НАВЧАЛЬНИЙ ПРОСТІР</small></div><span class="brand-glow"></span></section>
-        <section class="panel privacy-panel" id="messages"><span class="privacy-icon">⌁</span><div><strong>Твої дані залишаються локально</strong><p>Чтis dashboard stores grades in this browser. Gmail sync uses the installed extension.</p></div></section>
+        <section class="panel privacy-panel" id="messages"><span class="privacy-icon">⌁</span><div><strong>Твої дані залишаються локально</strong><p>Ця панель зберігає оцінки в цьому браузері. Для синхронізації Gmail використовується встановлене розширення.</p></div></section>
       </aside>
     </div>
     <footer>VOID STUDY <span>·</span> Особистий навчальний простір <span>·</span> Лише локальні дані</footer>
