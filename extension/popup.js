@@ -12,10 +12,10 @@ async function refresh() {
   document.getElementById("gradeCount").textContent = String(graded.length);
   exportButton.disabled = items.length === 0;
   if (data.voidStudyMailLastScan) {
-    const when = new Date(data.voidStudyMailLastScan).toLocaleString();
-    setStatus("Last scan: " + when + ". Opened Classroom messages are saved on this device.");
+    const when = new Date(data.voidStudyMailLastScan).toLocaleString("uk-UA");
+    setStatus("Останнє сканування: " + when + ". Відкриті повідомлення Classroom зберігаються на цьому пристрої.");
   } else {
-    setStatus("Open mail.google.com, then open a Google Classroom message to capture it.");
+    setStatus("Відкрий mail.google.com, а потім повідомлення Google Classroom, щоб зберегти його.");
   }
 }
 
@@ -32,13 +32,13 @@ exportButton.addEventListener("click", async () => {
 });
 
 document.getElementById("clearButton").addEventListener("click", async () => {
-  if (!confirm("Delete all Classroom messages saved by VOID STUDY in this browser? This cannot be undone.")) return;
+  if (!confirm("Видалити всі повідомлення Classroom, збережені VOID STUDY у цьому браузері? Цю дію не можна скасувати.")) return;
   await chrome.storage.local.remove([STORE_KEY, "voidStudyMailLastScan"]);
   await refresh();
-  setStatus("Saved Classroom mail data cleared from this browser.");
+  setStatus("Збережені дані Classroom видалено з цього браузера.");
 });
 
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area === "local" && changes[STORE_KEY]) refresh();
 });
-refresh().catch(() => setStatus("Could not read local VOID STUDY storage."));
+refresh().catch(() => setStatus("Не вдалося прочитати локальне сховище VOID STUDY."));
