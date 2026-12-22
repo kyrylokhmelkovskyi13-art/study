@@ -102,7 +102,7 @@
 
   async function scan() {
     const subject = extractSubject();
-    const records = [];
+    const records = scanInboxRows();
     // Gmail renders the full body of opened messages in .a3s elements.
     for (const bodyNode of document.querySelectorAll(".a3s")) {
       const wrapper = bodyNode.closest(".adn") || bodyNode.parentElement;
