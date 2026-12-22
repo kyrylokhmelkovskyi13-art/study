@@ -45,7 +45,7 @@ async function apiList(token, path, params = {}) {
 }
 
 async function readClassroom(token) {
-  const courses = await apiList(token, "/courses", { courseStates: "ACTIVE" });
+  const courses = await apiList(token, "/courses");
   const rows = [];
 
   for (const course of courses) {
