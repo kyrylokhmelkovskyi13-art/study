@@ -6,7 +6,7 @@ A personal study dashboard with a Chrome extension and a hosted website.
 - Open Gmail in Chrome. The extension quickly scans up to 100 Classroom rows currently rendered in the inbox/list without opening each email, saving sender, subject, date and visible preview locally.
 - When you open a Classroom message/thread, it also reads the rendered body and attempts to extract grades and comments.
 - Returning to Gmail later triggers another scan; previously captured rows are deduplicated and refreshed locally.
-- Use the extension popup to export a JSON backup. The existing website gradebook still has its own import flow; Gmail mail records are not yet automatically merged into the website gradebook.
+- Open the deployed dashboard in the same Chrome profile. The dashboard requests the extension's local archive and imports messages and detected grades into that browser's local storage. You can also press **Sync from Gmail**. No mail data is uploaded to Render.
 - No Google Cloud project, Gmail API, OAuth client, Gmail password, server, or background polling is used by this capture mode.
 
 ## Important limitations
@@ -25,3 +25,12 @@ A personal study dashboard with a Chrome extension and a hosted website.
 
 ## Website data
 The website gradebook continues to store manually entered/imported grades in this browser's local storage. The Gmail reader currently keeps its own local message archive and export file; it does not upload grades to Render or automatically modify the website gradebook.
+
+
+## Deploy the website on Render
+1. In Render, choose **New → Blueprint** and connect this repository.
+2. Render reads the root `render.yaml` and creates the static site `void-study-kyrylo`.
+3. The expected site URL is `https://void-study-kyrylo.onrender.com`. If Render assigns a different URL, update the exact website origin in `extension/manifest.json` before reloading the extension.
+4. After deployment, open the site in the same Chrome profile where VOID STUDY is installed. The dashboard will request a local sync automatically; you can also press **Sync from Gmail**.
+
+The extension bridge is restricted to the configured site origin. Synced school data stays in Chrome local storage and is not sent to Render.
