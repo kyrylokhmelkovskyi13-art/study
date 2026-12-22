@@ -131,20 +131,30 @@ function mergeClassroomItems(items) {
     byId.set(item.id, merged);
   }
   classroomItems = [...byId.values()].slice(-500); saveClassroomItems();
-  let added = 0;
+  let added = 0, updated = 0;
   for (const item of items) {
     const score = Number(item.score), maxScore = Number(item.maxScore);
-    if (item.score === null || !Number.isFinite(score) || !Number.isFinite(maxScore) || maxScore <= 0 || score < 0 || score > maxScore) continue;
-    const subject = String(item.course || "Google Classroom").slice(0,70);
-    const title = String(item.subject || "Classroom assignment").slice(0,100);
+    if (item.score == null || !Number.isFinite(score) || !Number.isFinite(maxScore) || maxScore <= 0 || score < 0 || score > maxScore) continue;
+    const subject = String(item.course || "Google Classroom").trim().slice(0,70) || "Google Classroom";
+    const title = String(item.assignmentTitle || item.subject || "Classroom assignment").trim().slice(0,100) || "Classroom assignment";
     const date = String(item.receivedAt || "").slice(0,10);
     const sourceId = String(item.id || "");
-    const duplicate = grades.some(g => (sourceId && g.sourceId === sourceId) ||
-      (g.subject === subject && g.title === title && g.score === score && g.maxScore === maxScore && g.date === date));
+    const bySource = sourceId ? grades.findIndex(g => g.sourceId === sourceId) : -1;
+    if (bySource >= 0) {
+      const previous = grades[bySource];
+      if (previous.subject !== subject || previous.title !== title || previous.score !== score ||
+          previous.maxScore !== maxScore || previous.date !== date) {
+        grades[bySource] = { ...previous, subject, title, score, maxScore, date, sourceId };
+        updated++;
+      }
+      continue;
+    }
+    const duplicate = grades.some(g => !sourceId && g.subject === subject && g.title === title &&
+      g.score === score && g.maxScore === maxScore && g.date === date);
     if (!duplicate) { grades.push({subject,title,score,maxScore,date,sourceId}); added++; }
   }
-  if (added) save();
-  const status = $("#syncStatus"); if (status) status.textContent = `Синхронізовано повідомлень Classroom: ${items.length}; додано оцінок: ${added}.`;
+  if (added || updated) save();
+  const status = $("#syncStatus"); if (status) status.textContent = `Синхронізовано даних Classroom: ${items.length}; додано оцінок: ${added}; оновлено: ${updated}.`;
   renderAssignments(); render();
 }
 function requestClassroomSync() {
