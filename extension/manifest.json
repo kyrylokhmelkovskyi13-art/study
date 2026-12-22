@@ -1,17 +1,37 @@
 {
   "manifest_version": 3,
   "name": "VOID STUDY",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "A local-first study dashboard with optional Gmail Classroom message capture.",
-  "permissions": ["storage"],
+  "permissions": [
+    "storage"
+  ],
   "action": {
     "default_title": "VOID STUDY",
     "default_popup": "popup.html"
   },
-  "host_permissions": ["https://mail.google.com/*"],
-  "content_scripts": [{
-    "matches": ["https://mail.google.com/*"],
-    "js": ["gmail-reader.js"],
-    "run_at": "document_idle"
-  }]
+  "host_permissions": [
+    "https://mail.google.com/*",
+    "https://void-study-kyrylo.onrender.com/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://mail.google.com/*"
+      ],
+      "js": [
+        "gmail-reader.js"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://void-study-kyrylo.onrender.com/*"
+      ],
+      "js": [
+        "website-bridge.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
 }
