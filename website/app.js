@@ -3,10 +3,23 @@ const MAIL_KEY = "void-study-classroom-v1";
 let classroomItems = loadClassroomItems();
 const $ = (selector) => document.querySelector(selector);
 let grades = load();
+let calendarMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+let selectedCalendarDate = new Date();
 
+function dateKey(date) {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, "0");
+  const d = String(date.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+function parseLocalDate(value) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(value || ""))) return null;
+  const [y, m, d] = value.split("-").map(Number);
+  const date = new Date(y, m - 1, d);
+  return Number.isNaN(date.getTime()) ? null : date;
+}
 function normalizeGrade(item) {
   const score = Number(item.score);
-  // Older backups used a 0–100 score without a maximum field.
   const maxScore = Number(item.maxScore ?? 100);
   if (!Number.isFinite(score) || !Number.isFinite(maxScore) || maxScore <= 0 || score < 0 || score > maxScore) return null;
   const subject = String(item.subject || "").trim();
@@ -27,7 +40,7 @@ function renderClassroom() {
     const comment = item.comment ? `<p class="classroom-comment"><b>Comment:</b> ${escapeHtml(item.comment)}</p>` : "";
     const grade = Number.isFinite(Number(item.score)) && item.score !== null ? `<b class="classroom-grade">${escapeHtml(item.score)}/${escapeHtml(item.maxScore ?? "")}</b>` : "";
     return `<article class="classroom-card"><div class="classroom-card-top"><strong>${heading}</strong>${grade}</div><p>${preview}</p>${comment}<small>${escapeHtml(item.receivedAt || "")}</small></article>`;
-  }).join("") : `<div class="empty compact"><h3>No Classroom messages synced yet</h3><p>Open this site in the same Chrome profile as the VOID STUDY extension, then press Sync from Gmail.</p></div>`;
+  }).join("") : `<div class="empty compact"><h3>No Classroom messages synced yet</h3><p>Open this site in the same Chrome profile as the VOID STUDY extension, then press Sync Classroom.</p></div>`;
   const count = $("#classroomCount"); if (count) count.textContent = classroomItems.length;
 }
 function mergeClassroomItems(items) {
@@ -78,6 +91,66 @@ function average(items) {
   const total = items.reduce((sum, item) => sum + (item.score / item.maxScore) * 12, 0);
   return (total / items.length).toFixed(2) + "/12";
 }
+function renderActivity() {
+  const host = $("#activityGrid");
+  if (!host) return;
+  const counts = new Map();
+  for (const grade of grades) if (grade.date) counts.set(grade.date, (counts.get(grade.date) || 0) + 1);
+  const today = new Date();
+  const mondayOffset = (today.getDay() + 6) % 7;
+  const end = new Date(today.getFullYear(), today.getMonth(), today.getDate() - mondayOffset);
+  end.setDate(end.getDate() + 6);
+  const start = new Date(end);
+  start.setDate(start.getDate() - 48);
+  let activeDays = 0;
+  const cells = [];
+  for (let i = 0; i < 49; i++) {
+    const date = new Date(start);
+    date.setDate(start.getDate() + i);
+    const key = dateKey(date);
+    const count = counts.get(key) || 0;
+    if (count) activeDays++;
+    const level = count === 0 ? 0 : count === 1 ? 1 : count === 2 ? 2 : count <= 4 ? 3 : 4;
+    cells.push(`<span class="heat-cell level-${level}" title="${key}: ${count} saved grade(s)"></span>`);
+  }
+  host.innerHTML = cells.join("");
+  const summary = $("#activitySummary");
+  if (summary) summary.textContent = activeDays ? `${activeDays} active day(s) in the displayed period · based on dated grades` : "Add grades with dates to build your activity map.";
+}
+function renderCalendar() {
+  const title = $("#calendarTitle"), grid = $("#calendarGrid");
+  if (!title || !grid) return;
+  title.textContent = calendarMonth.toLocaleDateString(undefined, { month: "long", year: "numeric" });
+  const first = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth(), 1);
+  const offset = (first.getDay() + 6) % 7;
+  const start = new Date(first);
+  start.setDate(1 - offset);
+  const todayKey = dateKey(new Date());
+  const selectedKey = dateKey(selectedCalendarDate);
+  const cells = [];
+  for (let i = 0; i < 42; i++) {
+    const date = new Date(start);
+    date.setDate(start.getDate() + i);
+    const key = dateKey(date);
+    const classes = ["calendar-day"];
+    if (date.getMonth() !== calendarMonth.getMonth()) classes.push("muted-day");
+    if (key === todayKey) classes.push("today");
+    if (key === selectedKey) classes.push("selected");
+    cells.push(`<button type="button" class="${classes.join(" ")}" data-date="${key}" aria-label="${date.toLocaleDateString()}">${date.getDate()}</button>`);
+  }
+  grid.innerHTML = cells.join("");
+  grid.querySelectorAll("[data-date]").forEach(button => button.addEventListener("click", () => {
+    selectedCalendarDate = parseLocalDate(button.dataset.date);
+    renderCalendar();
+  }));
+  const label = $("#selectedDateLabel");
+  const todayLabel = $("#selectedDateLabel")?.nextElementSibling;
+  if (label) label.textContent = selectedCalendarDate.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric", year: "numeric" });
+  if (todayLabel) todayLabel.hidden = selectedKey !== todayKey;
+}
+$("#calendarPrev")?.addEventListener("click", () => { calendarMonth.setMonth(calendarMonth.getMonth() - 1); renderCalendar(); });
+$("#calendarNext")?.addEventListener("click", () => { calendarMonth.setMonth(calendarMonth.getMonth() + 1); renderCalendar(); });
+
 function render() {
   const subjects = [...new Set(grades.map(g => g.subject))].sort();
   $("#overallAverage").textContent = average(grades);
@@ -95,6 +168,7 @@ function render() {
   $("#gradeRows").querySelectorAll("[data-delete]").forEach(button => button.addEventListener("click", () => {
     grades.splice(Number(button.dataset.delete), 1); save();
   }));
+  renderActivity();
 }
 function escapeHtml(value) {
   return String(value).replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
@@ -139,6 +213,5 @@ $("#clearButton").addEventListener("click", () => {
 $("#maxScoreInput").value = "12";
 render();
 renderClassroom();
-
-// Ask the installed extension for its local archive when the dashboard opens.
+renderCalendar();
 window.addEventListener("load", () => window.setTimeout(requestClassroomSync, 300));
