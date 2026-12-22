@@ -1,4 +1,4 @@
-// VOID STUDY Classroom reader for the global To-do page (/u/<id>/t/all).
+// VOID STUDY Classroom reader for global To-do and Done/Turned-in pages.
 // Reads only assignment cards rendered in the currently open, signed-in page.
 (() => {
   if (window.__voidStudyClassroomReaderInstalled) return;
@@ -8,7 +8,7 @@
   let queued = false;
   const clean = value => String(value || "").replace(/[\t\r ]+/g," ").replace(/\n+/g," ").trim();
   const visible = node => !!(node && (node.offsetWidth || node.offsetHeight || node.getClientRects().length));
-  const isAllTasksPage = () => /\/u\/\d+\/(?:w\/[^/]+\/)?t\/all\/?$/.test(location.pathname);
+  const isAllTasksPage = () => /\/u\/\d+\/(?:w\/[^/]+\/)?t\/all\/?$/.test(location.pathname) || /\/u\/\d+\/a\/turned-in\/all\/?$/.test(location.pathname);
 
   function findCard(anchor) {
     let node = anchor;
