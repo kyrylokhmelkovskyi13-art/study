@@ -35,12 +35,12 @@ function saveClassroomItems() { localStorage.setItem(MAIL_KEY, JSON.stringify(cl
 function renderClassroom() {
   const host = $("#classroomItems"); if (!host) return;
   host.innerHTML = classroomItems.length ? [...classroomItems].reverse().slice(0, 40).map(item => {
-    const heading = escapeHtml(item.subject || "Google Classroom notification");
+    const heading = escapeHtml(item.subject || "Сповіщення Google Classroom");
     const preview = escapeHtml(item.excerpt || "");
-    const comment = item.comment ? `<p class="classroom-comment"><b>Comment:</b> ${escapeHtml(item.comment)}</p>` : "";
+    const comment = item.comment ? `<p class="classroom-comment"><b>Коментар:</b> ${escapeHtml(item.comment)}</p>` : "";
     const grade = Number.isFinite(Number(item.score)) && item.score !== null ? `<b class="classroom-grade">${escapeHtml(item.score)}/${escapeHtml(item.maxScore ?? "")}</b>` : "";
     return `<article class="classroom-card"><div class="classroom-card-top"><strong>${heading}</strong>${grade}</div><p>${preview}</p>${comment}<small>${escapeHtml(item.receivedAt || "")}</small></article>`;
-  }).join("") : `<div class="empty compact"><h3>No Classroom messages synced yet</h3><p>Open this site in the same Chrome profile as the VOID STUDY extension, then press Sync Classroom.</p></div>`;
+  }).join("") : `<div class="empty compact"><h3>Повідомлень Classroom ще не синхронізовано</h3><p>Відкрий цей сайт у тому самому профілі Chrome, де встановлено розширення VOID STUDY, а потім натисни «Синхронізувати Classroom».</p></div>`;
   const count = $("#classroomCount"); if (count) count.textContent = classroomItems.length;
 }
 function mergeClassroomItems(items) {
@@ -59,12 +59,12 @@ function mergeClassroomItems(items) {
     if (!duplicate) { grades.push({subject,title,score,maxScore,date}); added++; }
   }
   if (added) save();
-  const status = $("#syncStatus"); if (status) status.textContent = `Synced ${items.length} Classroom message(s); added ${added} grade(s).`;
+  const status = $("#syncStatus"); if (status) status.textContent = `Синхронізовано повідомлень Classroom: ${items.length}; додано оцінок: ${added}.`;
 }
 function requestClassroomSync() {
-  const status = $("#syncStatus"); if (status) status.textContent = "Checking the VOID STUDY extension…";
+  const status = $("#syncStatus"); if (status) status.textContent = "Перевіряємо розширення VOID STUDY…";
   window.postMessage({ type: "VOID_STUDY_SYNC_REQUEST", requestId: String(Date.now()) }, window.location.origin);
-  window.setTimeout(() => { if (status && status.textContent === "Checking the VOID STUDY extension…") status.textContent = "Extension not detected. Check that it is enabled and that this site is allowed in its settings."; }, 1800);
+  window.setTimeout(() => { if (status && status.textContent === "Перевіряємо розширення VOID STUDY…") status.textContent = "Розширення не знайдено. Переконайся, що його ввімкнено та що цьому сайту надано дозвіл у налаштуваннях."; }, 1800);
 }
 window.addEventListener("message", event => {
   if (event.source !== window || event.origin !== window.location.origin || event.data?.type !== "VOID_STUDY_SYNC_RESPONSE") return;
@@ -82,7 +82,7 @@ function save() {
     localStorage.setItem(KEY, JSON.stringify(grades));
     render();
   } catch (error) {
-    alert("Could not save changes in this browser. Your previous saved grades were not intentionally cleared. Export a backup and check available browser storage.");
+    alert("Не вдалося зберегти зміни в цьому браузері. Попередні оцінки не видалялися навмисно. Експортуй резервну копію та перевір доступне місце у сховищі браузера.");
     console.error("VOID STUDY local save failed:", error);
   }
 }
@@ -115,7 +115,7 @@ function renderActivity() {
   }
   host.innerHTML = cells.join("");
   const summary = $("#activitySummary");
-  if (summary) summary.textContent = activeDays ? `${activeDays} active day(s) in the displayed period · based on dated grades` : "Add grades with dates to build your activity map.";
+  if (summary) summary.textContent = activeDays ? `Активних днів за цей період: ${activeDays} · на основі дат оцінок` : "Додавай оцінки з датами, щоб заповнювати карту активності.";
 }
 function renderCalendar() {
   const title = $("#calendarTitle"), grid = $("#calendarGrid");
@@ -156,15 +156,15 @@ function render() {
   $("#overallAverage").textContent = average(grades);
   $("#subjectCount").textContent = subjects.length;
   $("#gradeCount").textContent = grades.length;
-  $("#subjectSummary").textContent = subjects.length ? subjects.length + " subjects tracked" : "No subjects yet";
+  $("#subjectSummary").textContent = subjects.length ? subjects.length + " предметів у списку" : "Предметів поки немає";
   $("#subjectList").innerHTML = subjects.length ? subjects.map(subject => {
     const items = grades.filter(g => g.subject === subject);
-    return '<article class="subject-card"><div><strong>' + escapeHtml(subject) + '</strong><small>' + items.length + ' graded item(s)</small></div><b>' + average(items) + '</b></article>';
-  }).join("") : '<div class="empty"><div class="empty-icon">✦</div><h3>Your subjects will appear here</h3><p>Add a grade to start your personal overview.</p></div>';
+    return '<article class="subject-card"><div><strong>' + escapeHtml(subject) + '</strong><small>' + items.length + ' оцінених робіт</small></div><b>' + average(items) + '</b></article>';
+  }).join("") : '<div class="empty"><div class="empty-icon">✦</div><h3>Тут з’являться твої предмети</h3><p>Додай оцінку, щоб почати вести власну статистику.</p></div>';
   $("#gradeRows").innerHTML = grades.length ? [...grades].reverse().map((g, reverseIndex) => {
     const index = grades.length - 1 - reverseIndex;
-    return '<tr><td>' + escapeHtml(g.subject) + '</td><td>' + escapeHtml(g.title) + '</td><td>' + g.score + '/' + g.maxScore + '</td><td>' + escapeHtml(g.date || "—") + '</td><td><button class="delete" data-delete="' + index + '" aria-label="Delete grade">×</button></td></tr>';
-  }).join("") : '<tr><td colspan="5" class="table-empty">No grades added yet.</td></tr>';
+    return '<tr><td>' + escapeHtml(g.subject) + '</td><td>' + escapeHtml(g.title) + '</td><td>' + g.score + '/' + g.maxScore + '</td><td>' + escapeHtml(g.date || "—") + '</td><td><button class="delete" data-delete="' + index + '" aria-label="Видалити оцінку">×</button></td></tr>';
+  }).join("") : '<tr><td colspan="5" class="table-empty">Оцінок поки немає.</td></tr>';
   $("#gradeRows").querySelectorAll("[data-delete]").forEach(button => button.addEventListener("click", () => {
     grades.splice(Number(button.dataset.delete), 1); save();
   }));
@@ -201,14 +201,14 @@ $("#importFile").addEventListener("change", async event => {
     if (!Array.isArray(parsed)) throw new Error("Invalid format");
     const imported = parsed.map(normalizeGrade);
     if (imported.length > 5000 || imported.some(g => !g || !g.subject || !g.title)) throw new Error("Invalid format");
-    if (!confirm("Import " + imported.length + " grades? This replaces the grades currently saved in this browser. Export a backup first if you want to keep them.")) return;
+    if (!confirm("Імпортувати " + imported.length + " оцінок? Це замінить оцінки, які зараз збережені в цьому браузері. Спочатку експортуй резервну копію, якщо хочеш їх зберегти.")) return;
     grades = imported;
     save();
-  } catch { alert("Could not import this file. Choose a valid VOID STUDY JSON export."); }
+  } catch { alert("Не вдалося імпортувати файл. Вибери коректну JSON-копію VOID STUDY."); }
   event.target.value = "";
 });
 $("#clearButton").addEventListener("click", () => {
-  if (confirm("Delete all locally saved grades from this browser?")) { grades = []; save(); }
+  if (confirm("Видалити всі оцінки, збережені локально в цьому браузері?")) { grades = []; save(); }
 });
 $("#maxScoreInput").value = "12";
 render();
