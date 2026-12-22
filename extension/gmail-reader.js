@@ -42,7 +42,7 @@
     const titleLine = lines.find(line => /урок\s*№|домашн|захист навчаль|проєкт|практичн|контрольн|виконати/i.test(line) && line.length > 8) || "";
     const detailsLine = lines.find(line => /надіслати|зіграти|виконати|зробити|прочитати|підготувати/i.test(line) && line !== titleLine) || "";
     const dueMatch = body.match(/(?:до\s*)?(\d{1,2}\s*(?:січ|лют|бер|квіт|трав|черв|лип|серп|вер|жовт|лист|груд)\.?)/i);
-    const course = courseLine.replace(/^.*?(?:class|course|клас|курс)\s*[:：]?\s*/i, "").slice(0,150);
+    const course = courseLine.split(/(?:вчитель|teacher)\s*[:：]/i)[0].trim().slice(0,150);
     return {
       course,
       assignmentTitle: (titleLine || "").slice(0,220),
@@ -126,13 +126,14 @@
       const sender = clean(senderNode?.getAttribute("email") || "");
       if (!classroomSender(sender)) continue;
 
-      const body = clean(bodyNode.innerText || bodyNode.textContent).slice(0, 5000);
+      const bodyRaw = String(bodyNode.innerText || bodyNode.textContent || "").slice(0, 5000);
+      const body = clean(bodyRaw).slice(0, 5000);
       if (!body) continue;
       const localSubject = subject || clean(wrapper?.querySelector(".bog")?.textContent || "Google Classroom notification");
       const dateNode = wrapper?.querySelector("[title]");
       const date = clean(dateNode?.getAttribute("title") || "");
       const grade = extractGrade(body);
-      const assignment = extractAssignment(body, localSubject);
+      const assignment = extractAssignment(bodyRaw, localSubject);
       const courseMatch = body.match(/(?:class|course|клас|курс)\s*[:：]?\s*([^\n]{2,100})/i);
       const teacherMatch = body.match(/(?:teacher|вчитель|учитель)\s*[:：]?\s*([^\n]{2,100})/i);
       const commentMatch = body.match(/(?:private comment|коментар|комментар)[\s:：-]*([\s\S]{1,1000})/i);
