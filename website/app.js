@@ -242,7 +242,7 @@ $("#calendarNext")?.addEventListener("click", () => { calendarMonth.setMonth(cal
 function render() {
   const subjects = [...new Set(grades.map(g => g.subject))].sort();
   $("#overallAverage").textContent = average(grades);
-  const lateMetric = $("#lateCount"); if (lateMetric) lateMetric.textContent = classroomItems.filter(item => item.dueDate && item.dueDate < dateKey(new Date())).length;
+  const lateMetric = $("#lateCount"); if (lateMetric) lateMetric.textContent = classroomItems.filter(item => { const due = item.dueDate || parseDueDate(item.dueDateText || item.excerpt || ""); return due && due < dateKey(new Date()); }).length;
   $("#subjectCount").textContent = subjects.length;
   $("#gradeCount").textContent = grades.length;
   $("#subjectSummary").textContent = subjects.length ? subjects.length + " предметів у списку" : "Предметів поки немає";
