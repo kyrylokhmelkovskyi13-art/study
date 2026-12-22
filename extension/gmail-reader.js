@@ -36,6 +36,22 @@
     return clean(document.querySelector("h2.hP")?.textContent || document.title.replace(/ - Gmail$/, ""));
   }
 
+  function extractAssignment(body, subject) {
+    const lines = String(body || "").split(/\\n+/).map(clean).filter(Boolean);
+    const courseLine = lines.find(line => /вчитель:|teacher:/i.test(line)) || "";
+    const titleLine = lines.find(line => /урок\s*№|домашн|захист навчаль|проєкт|практичн|контрольн|виконати/i.test(line) && line.length > 8) || "";
+    const detailsLine = lines.find(line => /надіслати|зіграти|виконати|зробити|прочитати|підготувати/i.test(line) && line !== titleLine) || "";
+    const dueMatch = body.match(/(?:до\s*)?(\d{1,2}\s*(?:січ|лют|бер|квіт|трав|черв|лип|серп|вер|жовт|лист|груд)\.?)/i);
+    const course = courseLine.replace(/^.*?(?:class|course|клас|курс)\s*[:：]?\s*/i, "").slice(0,150);
+    return {
+      course,
+      assignmentTitle: (titleLine || "").slice(0,220),
+      assignmentDetails: (detailsLine || "").slice(0,700),
+      dueDateText: dueMatch?.[1] || "",
+      assignmentDetected: Boolean(titleLine || detailsLine)
+    };
+  }
+
   function messageIdentity(sender, subject, body, date) {
     // Stable local deduplication key; message content never leaves this browser.
     return [sender, subject, date, body.slice(0, 500)].join("|").toLowerCase();
@@ -116,6 +132,7 @@
       const dateNode = wrapper?.querySelector("[title]");
       const date = clean(dateNode?.getAttribute("title") || "");
       const grade = extractGrade(body);
+      const assignment = extractAssignment(body, localSubject);
       const courseMatch = body.match(/(?:class|course|клас|курс)\s*[:：]?\s*([^\n]{2,100})/i);
       const teacherMatch = body.match(/(?:teacher|вчитель|учитель)\s*[:：]?\s*([^\n]{2,100})/i);
       const commentMatch = body.match(/(?:private comment|коментар|комментар)[\s:：-]*([\s\S]{1,1000})/i);
@@ -125,7 +142,11 @@
         source: "gmail-classroom",
         sender,
         subject: localSubject.slice(0, 250),
-        course: clean(courseMatch?.[1] || "").slice(0, 150),
+        course: clean(assignment.course || courseMatch?.[1] || "").slice(0, 150),
+        assignmentTitle: assignment.assignmentTitle,
+        assignmentDetails: assignment.assignmentDetails,
+        dueDateText: assignment.dueDateText,
+        assignmentDetected: assignment.assignmentDetected,
         teacher: clean(teacherMatch?.[1] || "").slice(0, 120),
         score: grade?.score ?? null,
         maxScore: grade?.maxScore ?? null,
