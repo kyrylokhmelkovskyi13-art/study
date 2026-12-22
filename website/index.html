@@ -3,36 +3,109 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0b0d16">
+  <meta name="theme-color" content="#0d0e12">
   <title>VOID STUDY — Dashboard</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <aside class="sidebar">
-    <div class="brand"><b>V</b><span>VOID STUDY</span></div>
-    <nav><a class="active" href="#">Overview</a><a href="#subjects">Subjects</a><a href="#grades">Grades</a><a href="#classroom">Classroom</a><a href="#analytics">Analytics</a><a href="#settings">Settings</a></nav>
-    <div class="side-note">PERSONAL STUDY SPACE<br><small>Local mode</small></div>
+    <a class="brand" href="#" aria-label="VOID STUDY home"><b>V</b><span>VOID <i>STUDY</i></span></a>
+    <div class="nav-group">
+      <p class="nav-label">GENERAL</p>
+      <nav>
+        <a class="active" href="#"> <span class="nav-icon">⌂</span>Dashboard</a>
+        <a href="#analytics"><span class="nav-icon">▦</span>Monitoring</a>
+        <a href="#classroom"><span class="nav-icon">▤</span>Classroom</a>
+        <a href="#messages"><span class="nav-icon">✉</span>Messages</a>
+      </nav>
+    </div>
+    <div class="nav-group">
+      <p class="nav-label">MORE</p>
+      <nav>
+        <a href="#tasks"><span class="nav-icon">✓</span>List Todo</a>
+        <a href="#analytics"><span class="nav-icon">✧</span>Study Insights</a>
+      </nav>
+    </div>
+    <div class="nav-group course-nav">
+      <p class="nav-label">COURSE STUDY</p>
+      <a href="#subjects" class="course-link"><span class="course-dot violet"></span>My subjects</a>
+      <a href="#grades" class="course-link"><span class="course-dot blue"></span>Gradebook</a>
+      <a href="#classroom" class="course-link"><span class="course-dot pink"></span>Classroom feed</a>
+      <a href="#subjects" class="show-more">Show all subjects ↗</a>
+    </div>
+    <div class="sidebar-bottom">
+      <div class="upgrade-card"><span class="upgrade-spark">✦</span><strong>Your study space</strong><small>All your progress in one place.</small><a href="#settings">Explore settings ↗</a></div>
+      <div class="profile"><div class="avatar">V</div><div><strong>VOID STUDY</strong><small>Personal workspace</small></div><span class="profile-dots">•••</span></div>
+    </div>
   </aside>
+
   <main class="content">
-    <header class="top"><div><p class="eyebrow">YOUR ACADEMIC SPACE</p><h1>Good to see you.</h1><p class="muted">Your school progress, gathered in one place.</p></div><span class="pill">● LOCAL MODE</span></header>
-    <section class="welcome"><div><p class="eyebrow">VOID STUDY / OVERVIEW</p><h2>Make progress<br><em>visible.</em></h2><p>Add grades manually or sync the locally saved Classroom messages with the VOID STUDY extension. No Google Cloud authorization is used.</p></div><div class="orb"></div></section>
-    <section class="metrics"><article><span>Overall average</span><strong id="overallAverage">—</strong><small>Calculated from saved grades</small></article><article><span>Subjects</span><strong id="subjectCount">0</strong><small id="subjectSummary">No subjects yet</small></article><article><span>Graded work</span><strong id="gradeCount">0</strong><small>Saved in this browser</small></article></section>
-    <section id="subjects" class="section"><div class="section-title"><div><p class="eyebrow">YOUR CLASSES</p><h2>Subjects</h2></div></div><div id="subjectList" class="subject-grid"></div></section>
-    <section id="classroom" class="section"><div class="section-title"><div><p class="eyebrow">GMAIL CONNECTION</p><h2>Classroom inbox</h2></div><button id="syncClassroomButton" type="button">Sync from Gmail</button></div><p id="syncStatus" class="privacy-note">Connect using the VOID STUDY Chrome extension in this same browser profile.</p><p class="muted">Saved messages: <strong id="classroomCount">0</strong></p><div id="classroomItems" class="classroom-list"></div></section>\n    <section id="grades" class="section"><div class="section-title"><div><p class="eyebrow">GRADEBOOK</p><h2>Your grades</h2></div></div>
-      <form id="gradeForm" class="grade-form">
-        <input id="subjectInput" placeholder="Subject" maxlength="70" required>
-        <input id="titleInput" placeholder="Assignment / test" maxlength="100" required>
-        <input id="scoreInput" type="number" min="0" step="0.01" placeholder="Earned points" required>
-        <input id="maxScoreInput" type="number" min="0.01" step="0.01" value="12" placeholder="Maximum points" required>
-        <input id="dateInput" type="date" aria-label="Grade date">
-        <button type="submit">Add grade</button>
-      </form>
-      <div class="grade-tools"><button id="exportButton" type="button">Export backup</button><button id="importButton" type="button">Import backup</button><button id="clearButton" type="button">Clear local data</button><input id="importFile" type="file" accept="application/json,.json" hidden></div>
-      <div class="table-wrap"><table><thead><tr><th>SUBJECT</th><th>WORK</th><th>SCORE</th><th>DATE</th><th></th></tr></thead><tbody id="gradeRows"></tbody></table></div>
-      <p class="privacy-note">Privacy: grades entered here stay in this browser's local storage. They are not uploaded to GitHub or Render. Export a backup if you want to keep a copy.</p>
-    </section>
-    <section id="analytics" class="section"><div class="section-title"><div><p class="eyebrow">INSIGHTS</p><h2>Analytics</h2></div></div><div class="empty compact"><h3>Your averages update automatically</h3><p>More detailed charts and term statistics will be added in a later stage.</p></div></section>
-    <footer>VOID STUDY · Personal study space · Local data only</footer>
+    <header class="top">
+      <div><p class="eyebrow">MONDAY, YOUR STUDY SPACE</p><h1>Dashboard</h1><p class="muted">A clear view of your learning progress.</p></div>
+      <div class="top-actions"><span class="connection"><i></i>LOCAL MODE</span><button id="syncClassroomButton" class="primary-button" type="button"><span>↻</span> Sync Classroom</button></div>
+    </header>
+
+    <div class="dashboard-grid">
+      <div class="main-column">
+        <section class="panel engagement" id="analytics">
+          <div class="panel-heading"><div><p class="eyebrow">YOUR CONSISTENCY</p><h2>Weekly Engagement</h2></div><span class="subtle-tag">LAST 7 WEEKS</span></div>
+          <div class="heatmap-wrap"><div class="day-labels"><span>Mon</span><span>Wed</span><span>Fri</span><span>Sun</span></div><div id="activityGrid" class="heatmap" aria-label="Study activity over the last seven weeks"></div></div>
+          <div class="heatmap-footer"><span id="activitySummary">Your study activity will appear here as you add grades.</span><div class="legend"><span>Less</span><i class="level-0"></i><i class="level-1"></i><i class="level-2"></i><i class="level-3"></i><i class="level-4"></i><span>More</span></div></div>
+        </section>
+
+        <section class="metrics" aria-label="Study statistics">
+          <article class="metric-card metric-featured"><div class="metric-top"><span>Overall average</span><span class="metric-icon">◈</span></div><strong id="overallAverage">—</strong><small>Based on saved grades</small><div class="metric-spark"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></article>
+          <article class="metric-card"><div class="metric-top"><span>Subjects</span><span class="metric-icon blue-icon">▦</span></div><strong id="subjectCount">0</strong><small id="subjectSummary">No subjects yet</small><div class="metric-bottom-line"></div></article>
+          <article class="metric-card"><div class="metric-top"><span>Graded work</span><span class="metric-icon pink-icon">✧</span></div><strong id="gradeCount">0</strong><small>Saved assignments and tests</small><div class="metric-bottom-line pink-line"></div></article>
+          <article class="metric-card"><div class="metric-top"><span>Classroom messages</span><span class="metric-icon green-icon">✉</span></div><strong id="classroomCount">0</strong><small>Synced in this browser</small><div class="metric-bottom-line green-line"></div></article>
+        </section>
+
+        <section id="subjects" class="section">
+          <div class="section-heading"><div><p class="eyebrow">YOUR LEARNING</p><h2>My subjects</h2></div><a href="#grades" class="text-link">Open gradebook ↗</a></div>
+          <div id="subjectList" class="subject-grid"></div>
+        </section>
+
+        <section id="classroom" class="section">
+          <div class="section-heading"><div><p class="eyebrow">GMAIL CONNECTION</p><h2>Classroom inbox</h2></div><span class="subtle-tag">LOCAL SYNC</span></div>
+          <p id="syncStatus" class="privacy-note">Connect using the VOID STUDY Chrome extension in this same browser profile.</p>
+          <div id="classroomItems" class="classroom-list"></div>
+        </section>
+
+        <section id="grades" class="section">
+          <div class="section-heading"><div><p class="eyebrow">KEEP TRACK</p><h2>Gradebook</h2></div></div>
+          <form id="gradeForm" class="grade-form">
+            <input id="subjectInput" placeholder="Subject" maxlength="70" required>
+            <input id="titleInput" placeholder="Assignment / test" maxlength="100" required>
+            <input id="scoreInput" type="number" min="0" step="0.01" placeholder="Earned points" required>
+            <input id="maxScoreInput" type="number" min="0.01" step="0.01" value="12" placeholder="Maximum points" required>
+            <input id="dateInput" type="date" aria-label="Grade date">
+            <button type="submit" class="primary-button">+ Add grade</button>
+          </form>
+          <div class="grade-tools"><button id="exportButton" type="button">Export backup</button><button id="importButton" type="button">Import backup</button><button id="clearButton" type="button">Clear local data</button><input id="importFile" type="file" accept="application/json,.json" hidden></div>
+          <div class="table-wrap"><table><thead><tr><th>SUBJECT</th><th>WORK</th><th>SCORE</th><th>DATE</th><th></th></tr></thead><tbody id="gradeRows"></tbody></table></div>
+          <p class="privacy-note">Grades stay in this browser's local storage. They are not uploaded to GitHub or Render. Export a backup to keep a copy.</p>
+        </section>
+      </div>
+
+      <aside class="right-column">
+        <section class="panel calendar-panel">
+          <div class="calendar-head"><div><p class="eyebrow">YOUR PLANNER</p><h2 id="calendarTitle">Calendar</h2></div><div class="calendar-arrows"><button id="calendarPrev" type="button" aria-label="Previous month">‹</button><button id="calendarNext" type="button" aria-label="Next month">›</button></div></div>
+          <div class="calendar-weekdays"><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span><span>Su</span></div>
+          <div id="calendarGrid" class="calendar-grid"></div>
+          <div class="calendar-selected"><span class="selected-dot"></span><span id="selectedDateLabel">Today</span><span class="today-label">TODAY</span></div>
+        </section>
+
+        <section class="panel tasks-panel" id="tasks">
+          <div class="panel-heading"><div><p class="eyebrow">STAY ON TRACK</p><h2>Upcoming activity</h2></div><span class="task-count">—</span></div>
+          <div class="task-empty"><div class="task-empty-icon">✦</div><strong>No upcoming tasks</strong><p>When you add a planner, your deadlines and study sessions will show up here.</p></div>
+          <a class="create-activity" href="#grades">+ Add a grade</a>
+        </section>
+
+        <section class="brand-panel" id="settings"><div class="brand-mark">V</div><div><strong>VOID STUDY</strong><small>PERSONAL LEARNING SPACE</small></div><span class="brand-glow"></span></section>
+        <section class="panel privacy-panel" id="messages"><span class="privacy-icon">⌁</span><div><strong>Your data stays local</strong><p>This dashboard stores grades in this browser. Gmail sync uses the installed extension.</p></div></section>
+      </aside>
+    </div>
+    <footer>VOID STUDY <span>·</span> Personal study space <span>·</span> Local data only</footer>
   </main>
   <script src="app.js"></script>
 </body>
