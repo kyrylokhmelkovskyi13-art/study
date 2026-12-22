@@ -1,5 +1,7 @@
 const KEY = "void-study-grades-v1";
 const MAIL_KEY = "void-study-classroom-v1";
+const TASK_KEY = "void-study-tasks-v1";
+let tasks = loadTasks();
 let classroomItems = loadClassroomItems();
 const $ = (selector) => document.querySelector(selector);
 let grades = load();
@@ -28,6 +30,52 @@ function normalizeGrade(item) {
   if (subject.length > 70 || title.length > 100 || date.length > 10) return null;
   return { subject, title, score, maxScore, date };
 }
+function loadTasks() {
+  try {
+    const value = JSON.parse(localStorage.getItem(TASK_KEY) || "[]");
+    return Array.isArray(value) ? value.filter(task => task && typeof task.id === "string" && typeof task.title === "string" && /^\\d{4}-\\d{2}-\\d{2}$/.test(task.date)) : [];
+  } catch { return []; }
+}
+function saveTasks() {
+  try { localStorage.setItem(TASK_KEY, JSON.stringify(tasks)); renderTasks(); renderCalendar(); }
+  catch { alert("Не вдалося зберегти завдання в цьому браузері."); }
+}
+function renderTasks() {
+  const host = $("#taskList");
+  if (!host) return;
+  const today = dateKey(new Date());
+  const pending = tasks.filter(task => !task.done).sort((a,b) => (a.date + (a.time || "23:59")).localeCompare(b.date + (b.time || "23:59")));
+  const done = tasks.filter(task => task.done);
+  const ordered = [...pending, ...done];
+  const count = $(".task-count");
+  if (count) count.textContent = String(pending.length);
+  host.innerHTML = ordered.length ? ordered.map(task => {
+    const overdue = !task.done && task.date < today;
+    return `<article class="task-item ${task.done ? "task-done" : ""} ${overdue ? "task-overdue" : ""}">
+      <label><input type="checkbox" data-task-done="${escapeHtml(task.id)}" ${task.done ? "checked" : ""}><span><strong>${escapeHtml(task.title)}</strong><small>${escapeHtml(task.subject || "Без предмета")} · ${escapeHtml(task.date)} ${escapeHtml(task.time || "")}</small></span></label>
+      <button type="button" class="task-delete" data-task-delete="${escapeHtml(task.id)}" aria-label="Видалити завдання">×</button>
+    </article>`;
+  }).join("") : '<div class="task-empty"><div class="task-empty-icon">✦</div><strong>Поки немає завдань</strong><p>Додай завдання вище — воно з’явиться тут і в календарі.</p></div>';
+  host.querySelectorAll("[data-task-done]").forEach(input => input.addEventListener("change", () => {
+    const task = tasks.find(item => item.id === input.dataset.taskDone);
+    if (task) { task.done = input.checked; saveTasks(); }
+  }));
+  host.querySelectorAll("[data-task-delete]").forEach(button => button.addEventListener("click", () => {
+    tasks = tasks.filter(item => item.id !== button.dataset.taskDelete); saveTasks();
+  }));
+}
+$("#taskForm")?.addEventListener("submit", event => {
+  event.preventDefault();
+  const title = $("#taskTitle").value.trim();
+  const subject = $("#taskSubject").value.trim();
+  const date = $("#taskDate").value;
+  const time = $("#taskTime").value;
+  if (!title || !parseLocalDate(date)) return;
+  tasks.push({ id: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random()), title, subject, date, time, done: false, createdAt: new Date().toISOString() });
+  event.target.reset();
+  $("#taskDate").value = dateKey(new Date());
+  saveTasks();
+});
 function loadClassroomItems() {
   try { const value = JSON.parse(localStorage.getItem(MAIL_KEY) || "[]"); return Array.isArray(value) ? value : []; } catch { return []; }
 }
@@ -136,6 +184,7 @@ function renderCalendar() {
     if (date.getMonth() !== calendarMonth.getMonth()) classes.push("muted-day");
     if (key === todayKey) classes.push("today");
     if (key === selectedKey) classes.push("selected");
+    if (tasks.some(task => task.date === key && !task.done)) classes.push("has-task");
     cells.push(`<button type="button" class="${classes.join(" ")}" data-date="${key}" aria-label="${date.toLocaleDateString()}">${date.getDate()}</button>`);
   }
   grid.innerHTML = cells.join("");
@@ -146,6 +195,7 @@ function renderCalendar() {
   const label = $("#selectedDateLabel");
   const todayLabel = $("#selectedDateLabel")?.nextElementSibling;
   if (label) label.textContent = selectedCalendarDate.toLocaleDateString("uk-UA", { weekday: "short", month: "short", day: "numeric", year: "numeric" });
+  const dateInput = $("#taskDate"); if (dateInput && !dateInput.value) dateInput.value = dateKey(selectedCalendarDate);
   if (todayLabel) todayLabel.hidden = selectedKey !== todayKey;
 }
 $("#calendarPrev")?.addEventListener("click", () => { calendarMonth.setMonth(calendarMonth.getMonth() - 1); renderCalendar(); });
@@ -213,5 +263,6 @@ $("#clearButton").addEventListener("click", () => {
 $("#maxScoreInput").value = "12";
 render();
 renderClassroom();
+renderTasks();
 renderCalendar();
 window.addEventListener("load", () => window.setTimeout(requestClassroomSync, 300));
