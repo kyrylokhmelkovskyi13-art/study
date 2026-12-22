@@ -93,7 +93,65 @@
     };
   }
 
+
+  function isAssignmentDetailPage() {
+    return /\/c\/[^/]+\/a\/[^/]+(?:\/|$)/.test(location.pathname) &&
+      !isAllTasksPage();
+  }
+
+  async function scanAssignmentDetail() {
+    if (!isAssignmentDetailPage()) return;
+    const body = document.body;
+    if (!body || !visible(body)) return;
+    const raw = String(body.innerText || "");
+    const text = clean(raw);
+    if (text.length < 20) return;
+
+    // Only accept an explicit earned/maximum score displayed on the open
+    // assignment page. A bare number is never treated as a grade.
+    const grade = gradeFromText(raw);
+    if (!grade) return;
+
+    const heading = clean(
+      document.querySelector('h1,[role="heading"][aria-level="1"],h2')?.innerText || ""
+    );
+    const title = (heading || clean(document.title).replace(/\s*-\s*Google Classroom.*$/i, "")).slice(0, 220);
+    if (title.length < 2) return;
+
+    const courseLink = [...document.querySelectorAll('a[href]')].find(a =>
+      /\/c\/[^/]+/.test(a.getAttribute("href") || "") &&
+      clean(a.innerText).length > 1
+    );
+    const course = clean(courseLink?.innerText || "Google Classroom").slice(0, 150);
+    const assignmentUrl = location.href.split("#")[0].split("?")[0];
+    const id = "classroom-todo:" + assignmentUrl;
+    const now = new Date().toISOString();
+    const item = {
+      id, source: "google-classroom-detail", sender: "Google Classroom",
+      subject: title, assignmentTitle: title, course,
+      assignmentDetails: text.slice(0, 1500), excerpt: text.slice(0, 2000),
+      classroomUrl: assignmentUrl, assignmentDetected: true,
+      score: grade.score, maxScore: grade.maxScore, comment: "",
+      receivedAt: now, firstSeen: now, previewOnly: false
+    };
+
+    const stored = await chrome.storage.local.get(STORE_KEY);
+    const existing = Array.isArray(stored[STORE_KEY]) ? stored[STORE_KEY] : [];
+    const map = new Map(existing.map(x => [x.id, x]));
+    const previous = map.get(id);
+    map.set(id, previous ? {
+      ...previous, ...item,
+      firstSeen: previous.firstSeen || item.firstSeen
+    } : item);
+    await chrome.storage.local.set({
+      [STORE_KEY]: [...map.values()].slice(-MAX_ITEMS),
+      voidStudyClassroomLastScan: now,
+      voidStudyClassroomLastCount: 1
+    });
+  }
+
   async function scan() {
+    if (isAssignmentDetailPage()) { await scanAssignmentDetail(); return; }
     if(!isAllTasksPage()) return;
     const records=[], seen=new Set();
     // Scan links with their own URLs. Exclude navigation links and only keep
