@@ -156,3 +156,27 @@ footer span{padding:0 5px;color:#a58cff}
 .task-delete{flex:none;border:1px solid var(--line);border-radius:6px;background:#211b27;color:#e5a2b4;cursor:pointer}
 .calendar-day.has-task{position:relative}
 .calendar-day.has-task::after{content:"";position:absolute;bottom:3px;width:4px;height:4px;border-radius:50%;background:#b79aff}
+
+/* VOID STUDY focused three-tab experience */
+[hidden]{display:none!important}
+.main-nav{display:grid;gap:5px}
+.welcome-screen{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px;background:radial-gradient(ellipse at 50% 42%,#7755d52b,transparent 42%)}
+.welcome-mark{display:grid;place-items:center;width:72px;height:72px;border-radius:23px;background:linear-gradient(145deg,#b6a0ff,#7458df);color:#100d1c;font-size:36px;font-weight:900;box-shadow:0 12px 45px #8a6cff45;margin-bottom:26px}
+.welcome-screen h1{margin:14px 0 8px;font-size:clamp(38px,7vw,66px);letter-spacing:3px}.welcome-screen h1 span{color:#a995ff}
+.welcome-screen>p:not(.eyebrow){color:var(--muted);font-size:13px;margin:0 0 27px}
+.welcome-screen .primary-button{font-size:13px;padding:14px 24px}
+#appShell{min-height:100vh}
+.assignment-list{display:grid;gap:10px}
+.assignment-card{padding:17px 18px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(145deg,#1b1b25,#15161d)}
+.assignment-card-head{display:flex;justify-content:space-between;gap:12px;color:#aaa5ba;font-size:10px}
+.assignment-card-head b{color:#bba8ff;font-size:9px;white-space:nowrap}
+.assignment-card h3{font-size:14px;margin:12px 0 7px}
+.assignment-card p{font-size:11px;line-height:1.7;color:#c2bdcb;white-space:pre-wrap}
+.assignment-card small{color:#8f899f;font-size:9px}
+.assignment-overdue{border-color:#d77b8b55}
+.journal-table{min-width:580px}
+.journal-table th:first-child{min-width:150px}
+.journal-table td{text-align:center}
+.journal-grade{display:inline-block;padding:5px 8px;border-radius:8px;background:#a78bfa19;color:#c6b5ff}
+.journal-blank{color:#514e5e}
+@media(max-width:650px){.sidebar .nav-group{display:block;margin:10px 0 0}.sidebar .nav-label{display:none}.sidebar .main-nav{grid-template-columns:repeat(3,1fr)}.sidebar .main-nav a{justify-content:center;min-height:36px;padding:0 5px;font-size:10px}.sidebar .main-nav .nav-icon{width:auto}.content{padding-top:15px}}
