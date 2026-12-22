@@ -1,0 +1,111 @@
+// VOID STUDY Gmail reader.
+// Reads only Classroom messages rendered in the currently open Gmail page.
+// No Gmail API, OAuth, passwords, cookies, remote server, or background polling.
+(() => {
+  if (window.__voidStudyReaderInstalled) return;
+  window.__voidStudyReaderInstalled = true;
+
+  const STORE_KEY = "voidStudyMailItems";
+  const MAX_ITEMS = 5000;
+  let scanQueued = false;
+
+  const clean = value => String(value || "").replace(/\\s+/g, " ").trim();
+  const classroomSender = email => /(^|[.@])classroom\\.google\\.com$/i.test(email || "") ||
+    /(^|[.@])google\\.com$/i.test(email || "") && /classroom/i.test(email || "");
+
+  function extractGrade(text) {
+    const patterns = [
+      /(?:grade|оцінка|оценка)\\s*[:：]?\\s*(\\d+(?:[.,]\\d+)?)\\s*(?:\\/|із|из|out of)\\s*(\\d+(?:[.,]\\d+)?)/i,
+      /(?:you received|ви отримали|вы получили)\\s*(\\d+(?:[.,]\\d+)?)\\s*(?:out of|із|из|\\/)\\s*(\\d+(?:[.,]\\d+)?)/i,
+      /(?:graded|оцінено|оценено)[\\s\\S]{0,100}?(\\d+(?:[.,]\\d+)?)\\s*\\/\\s*(\\d+(?:[.,]\\d+)?)/i
+    ];
+    for (const pattern of patterns) {
+      const match = text.match(pattern);
+      if (match) {
+        const score = Number(match[1].replace(",", "."));
+        const maxScore = Number(match[2].replace(",", "."));
+        if (Number.isFinite(score) && Number.isFinite(maxScore) && maxScore > 0 && score >= 0 && score <= maxScore) {
+          return { score, maxScore };
+        }
+      }
+    }
+    return null;
+  }
+
+  function extractSubject() {
+    return clean(document.querySelector("h2.hP")?.textContent || document.title.replace(/ - Gmail$/, ""));
+  }
+
+  function messageIdentity(sender, subject, body, date) {
+    // Stable local deduplication key; message content never leaves this browser.
+    return [sender, subject, date, body.slice(0, 500)].join("|").toLowerCase();
+  }
+
+  async function saveMessages(records) {
+    if (!records.length) return;
+    const stored = await chrome.storage.local.get(STORE_KEY);
+    const existing = Array.isArray(stored[STORE_KEY]) ? stored[STORE_KEY] : [];
+    const byId = new Map(existing.map(item => [item.id, item]));
+    for (const record of records) {
+      const previous = byId.get(record.id);
+      byId.set(record.id, previous ? { ...previous, ...record, firstSeen: previous.firstSeen } : record);
+    }
+    const values = [...byId.values()].slice(-MAX_ITEMS);
+    await chrome.storage.local.set({
+      [STORE_KEY]: values,
+      voidStudyMailLastScan: new Date().toISOString()
+    });
+    window.dispatchEvent(new CustomEvent("void-study-mail-saved", { detail: { count: records.length } }));
+  }
+
+  async function scan() {
+    const subject = extractSubject();
+    const records = [];
+    // Gmail renders the full body of opened messages in .a3s elements.
+    for (const bodyNode of document.querySelectorAll(".a3s")) {
+      const wrapper = bodyNode.closest(".adn") || bodyNode.parentElement;
+      const senderNode = wrapper?.querySelector("[email]");
+      const sender = clean(senderNode?.getAttribute("email") || "");
+      if (!classroomSender(sender)) continue;
+
+      const body = clean(bodyNode.innerText || bodyNode.textContent).slice(0, 5000);
+      if (!body) continue;
+      const localSubject = subject || clean(wrapper?.querySelector(".bog")?.textContent || "Google Classroom notification");
+      const dateNode = wrapper?.querySelector("[title]");
+      const date = clean(dateNode?.getAttribute("title") || "");
+      const grade = extractGrade(body);
+      const courseMatch = body.match(/(?:class|course|клас|курс)\\s*[:：]?\\s*([^\\n]{2,100})/i);
+      const teacherMatch = body.match(/(?:teacher|вчитель|учитель)\\s*[:：]?\\s*([^\\n]{2,100})/i);
+      const commentMatch = body.match(/(?:private comment|коментар|комментар)[\\s:：-]*([\\s\\S]{1,1000})/i);
+      const id = messageIdentity(sender, localSubject, body, date);
+      records.push({
+        id,
+        source: "gmail-classroom",
+        sender,
+        subject: localSubject.slice(0, 250),
+        course: clean(courseMatch?.[1] || "").slice(0, 150),
+        teacher: clean(teacherMatch?.[1] || "").slice(0, 120),
+        score: grade?.score ?? null,
+        maxScore: grade?.maxScore ?? null,
+        comment: clean(commentMatch?.[1] || "").slice(0, 1000),
+        excerpt: body.slice(0, 2000),
+        receivedAt: date,
+        firstSeen: new Date().toISOString()
+      });
+    }
+    await saveMessages(records);
+  }
+
+  function queueScan() {
+    if (scanQueued) return;
+    scanQueued = true;
+    setTimeout(() => {
+      scanQueued = false;
+      scan().catch(() => {});
+    }, 800);
+  }
+
+  const observer = new MutationObserver(queueScan);
+  observer.observe(document.documentElement, { childList: true, subtree: true });
+  queueScan();
+})();
