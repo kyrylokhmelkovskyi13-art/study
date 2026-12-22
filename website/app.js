@@ -332,7 +332,7 @@ window.addEventListener("load", () => window.setTimeout(requestClassroomSync, 30
 
 function setTab(tab) {
   const titles = {home:["Дом","Твій навчальний прогрес в одному місці."],journal:["Журнал","Оцінки за предметами та датами."],assignments:["Задания","Роботи, знайдені в повідомленнях Classroom."]};
-  document.querySelectorAll("[data-view]").forEach(node => { node.hidden = node.dataset.view !== tab && node.dataset.view !== "hidden"; });
+  document.querySelectorAll("[data-view]").forEach(node => { node.hidden = node.dataset.view !== tab; });
   document.querySelectorAll("[data-tab]").forEach(node => node.classList.toggle("active", node.dataset.tab === tab));
   $("#pageTitle").textContent = titles[tab][0]; $("#pageSubtitle").textContent = titles[tab][1];
   if (tab === "journal") renderJournal();
