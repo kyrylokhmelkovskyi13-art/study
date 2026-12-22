@@ -44,7 +44,7 @@
           <article class="metric-card"><div class="metric-top"><span>Предмети</span><span class="metric-icon blue-icon">▦</span></div><strong id="subjectCount">0</strong><small id="subjectSummary">Предметів поки немає</small><div class="metric-bottom-line"></div></article>
           <article class="metric-card"><div class="metric-top"><span>Оцінені роботи</span><span class="metric-icon pink-icon">✧</span></div><strong id="gradeCount">0</strong><small>Збережені завдання та контрольні</small><div class="metric-bottom-line pink-line"></div></article>
           <article class="metric-card"><div class="metric-top"><span>Повідомлення Classroom</span><span class="metric-icon green-icon">✉</span></div><strong id="classroomCount">0</strong><small>Синхронізовано в цьому браузері</small><div class="metric-bottom-line green-line"></div></article>
-        </section>
+        <article class="metric-card"><div class="metric-top"><span>Прострочені нагадування</span><span class="metric-icon pink-icon">!</span></div><strong id="lateCount">0</strong><small>За датами з листів, не статус здачі</small><div class="metric-bottom-line pink-line"></div></article></section>
 
         <section id="subjects" class="section" data-view="home">
           <div class="section-heading"><div><p class="eyebrow">ТВОЄ НАВЧАННЯ</p><h2>Мої предмети</h2></div><a href="#grades" class="text-link">Відкрити журнал ↗</a></div>
@@ -64,6 +64,7 @@
 
         <section id="grades" class="section" data-view="journal">
           <div class="section-heading"><div><p class="eyebrow">ТРИМАЙ УСЕ ПІД КОНТРОЛЕМ</p><h2>Журнал оцінок</h2></div></div>
+          <div id="journalMatrix"></div>
           <form id="gradeForm" class="grade-form">
             <input id="subjectInput" placeholder="Предмет" maxlength="70" required>
             <input id="titleInput" placeholder="Завдання / контрольна" maxlength="100" required>
