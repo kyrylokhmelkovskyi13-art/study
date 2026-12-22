@@ -4,6 +4,17 @@ const TASK_KEY = "void-study-tasks-v1";
 let tasks = loadTasks();
 let classroomItems = loadClassroomItems();
 const $ = (selector) => document.querySelector(selector);
+// Bind the welcome action immediately so later dashboard rendering cannot prevent it.
+document.addEventListener("click", event => {
+  const button = event.target.closest("#continueButton");
+  if (!button) return;
+  event.preventDefault();
+  const welcome = document.querySelector("#welcomeScreen");
+  const app = document.querySelector("#appShell");
+  if (welcome) welcome.hidden = true;
+  if (app) app.hidden = false;
+  if (typeof setTab === "function") setTab("home");
+}, { once: false });
 let grades = load();
 let calendarMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
 let selectedCalendarDate = new Date();
@@ -328,4 +339,3 @@ function setTab(tab) {
   history.replaceState(null, "", "#" + tab);
 }
 document.querySelectorAll("[data-tab]").forEach(link => link.addEventListener("click", event => { event.preventDefault(); setTab(link.dataset.tab); }));
-$("#continueButton")?.addEventListener("click", () => { $("#welcomeScreen").hidden = true; $("#appShell").hidden = false; setTab("home"); });
