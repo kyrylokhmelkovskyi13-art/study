@@ -9,8 +9,11 @@ A personal study dashboard with a Chrome extension and a hosted website.
 - `docs/` — setup and security notes.
 
 ## Current status
-This is the initial safe scaffold. The dashboard currently uses clearly marked demo data.
-Google Classroom integration is **not connected yet**. It requires an approved Google Cloud OAuth client, supported Classroom API scopes, and (for a school-managed account) any administrator approval Google requires.
+- The website gradebook works locally and supports JSON backup import/export.
+- The Chrome extension now contains a manual, read-only Google Classroom export flow.
+- Classroom sync will not work until a Google OAuth client ID is configured in `extension/manifest.json` and the school account grants the requested scopes.
+- The extension downloads a JSON backup; import it into the website gradebook. It does not silently upload grades to Render.
+- School-managed Google accounts may require administrator approval. Do not bypass school restrictions.
 
 ## Local data and Render
 - The current gradebook saves grades in this browser's local storage. A Render restart or sleep does not erase that browser storage because the grades are not stored on Render.
@@ -26,14 +29,16 @@ Google Classroom integration is **not connected yet**. It requires an approved G
 ## Local preview
 Open `website/index.html` in a browser.
 
+### Configure Google Classroom access
+Follow [the Classroom setup guide](docs/CLASSROOM_SETUP.md). Until a valid OAuth client ID is configured, the extension cannot connect.
+
 For the extension, open `chrome://extensions`, enable Developer mode, choose **Load unpacked**, and select the `extension` folder. If Chrome is managed and blocks local extensions, ask the administrator; do not bypass school controls.
 
 ## Render
 The `server/` folder is prepared for a future Render Web Service. The `website/` folder can be deployed as a Render Static Site with publish directory `website`.
 
 ## Next steps
-1. Create a Google Cloud project and check Classroom API availability for the school account.
-2. Configure OAuth consent and request only the minimum read-only scopes.
-3. Implement secure OAuth on the server (never put a client secret in the extension).
-4. Add encrypted token storage and a private database before syncing real data.
-5. Connect the extension and website to the authenticated API.
+1. Configure and test the read-only Classroom export using the setup guide.
+2. Confirm the school account permits the Classroom API scopes.
+3. Improve grade matching and duplicate handling after testing with real course data.
+4. Keep private grades local unless a secure private-sync design is explicitly needed.
