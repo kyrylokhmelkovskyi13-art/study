@@ -1,112 +1,113 @@
-// VOID STUDY Classroom reader.
-// Reads only assignment/coursework information rendered in the currently open Classroom page.
-// It does not bypass sign-in, access hidden pages, or call private endpoints.
+// VOID STUDY Classroom reader for the global To-do page (/u/<id>/t/all).
+// Reads only assignment cards rendered in the currently open, signed-in page.
 (() => {
   if (window.__voidStudyClassroomReaderInstalled) return;
   window.__voidStudyClassroomReaderInstalled = true;
-
   const STORE_KEY = "voidStudyMailItems";
   const MAX_ITEMS = 5000;
   let queued = false;
-  const clean = value => String(value || "").replace(/[\t\r ]+/g, " ").replace(/\n+/g, " ").trim();
-  const isVisible = node => !!(node && (node.offsetWidth || node.offsetHeight || node.getClientRects().length));
-
-  function likelyAssignmentLink(anchor) {
-    const href = anchor.getAttribute("href") || "";
-    return /\/(?:a|coursework)\//i.test(href) || /assignment|завдан|задани/i.test(anchor.innerText || "");
-  }
+  const clean = value => String(value || "").replace(/[\t\r ]+/g," ").replace(/\n+/g," ").trim();
+  const visible = node => !!(node && (node.offsetWidth || node.offsetHeight || node.getClientRects().length));
+  const isAllTasksPage = () => /\/u\/\d+\/t\/all\/?$/.test(location.pathname);
 
   function findCard(anchor) {
     let node = anchor;
-    for (let i = 0; i < 7 && node && node !== document.body; i++, node = node.parentElement) {
+    for (let i=0; i<9 && node && node!==document.body; i++,node=node.parentElement) {
       const text = clean(node.innerText || "");
-      if (text.length > 35 && text.length < 5000 &&
-          (node.matches("article, li, [role='listitem']") ||
-           node.querySelector("time,[aria-label*='Due'],[aria-label*='Термін'],[data-testid]"))) return node;
+      if (text.length>=20 && text.length<=6000 &&
+          (node.matches('[role="listitem"],article,li') ||
+           node.querySelector('time,[data-testid],[aria-label*="Due"],[aria-label*="Термін"]'))) return node;
     }
-    return anchor.closest("article,li,[role='listitem']") || anchor.parentElement;
+    return anchor.closest('[role="listitem"],article,li') || anchor.parentElement;
   }
 
-  function parseDue(text) {
-    const source = String(text || "");
-    const iso = source.match(/(?:due|термін|до|срок)[^\d]{0,20}(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/i);
-    if (iso) return iso[1] + "-" + iso[2].padStart(2,"0") + "-" + iso[3].padStart(2,"0");
-    const dmy = source.match(/(?:due|термін|до|срок)[^\d]{0,20}(\d{1,2})[.\/-](\d{1,2})(?:[.\/-](\d{4}))?/i);
-    if (dmy) {
-      const year = Number(dmy[3] || new Date().getFullYear());
-      return year + "-" + dmy[2].padStart(2,"0") + "-" + dmy[1].padStart(2,"0");
-    }
+  function dateFromText(text) {
+    const s=String(text||"");
+    let m=s.match(/(\d{4})-(\d{1,2})-(\d{1,2})/);
+    if(m) return m[1]+"-"+m[2].padStart(2,"0")+"-"+m[3].padStart(2,"0");
+    m=s.match(/(?:due|термін|до|срок|заплановано)[^\d]{0,30}(\d{1,2})[./-](\d{1,2})(?:[./-](\d{4}))?/i);
+    if(m) return (m[3]||new Date().getFullYear())+"-"+m[2].padStart(2,"0")+"-"+m[1].padStart(2,"0");
     return "";
   }
 
-  function extractCard(anchor) {
-    const card = findCard(anchor);
-    if (!card || !isVisible(card)) return null;
-    const rawText = String(card.innerText || "");
-    const text = clean(rawText).slice(0, 3000);
-    if (text.length < 12) return null;
-    const title = clean(anchor.innerText || anchor.getAttribute("aria-label") || "");
-    const heading = clean(card.querySelector("h1,h2,h3,h4,[role='heading']")?.innerText || "");
-    const assignmentTitle = (heading || title).slice(0, 220);
-    if (!assignmentTitle || assignmentTitle.length < 3) return null;
+  function extract(anchor) {
+    const card=findCard(anchor);
+    if(!card || !visible(card)) return null;
+    const raw=String(card.innerText||"");
+    const text=clean(raw);
+    if(text.length<12 || text.length>6000) return null;
+    const href=new URL(anchor.getAttribute("href"),location.href).href;
+    if(!/classroom\.google\.com/.test(new URL(href).hostname)) return null;
 
-    const courseAnchor = [...card.querySelectorAll("a")].find(a =>
-      a !== anchor && /\/c\//.test(a.getAttribute("href") || ""));
-    const lines = rawText.split(/\n+/).map(clean).filter(Boolean);
-    const course = clean(courseAnchor?.innerText || lines.find(line =>
-      line !== assignmentTitle && line.length < 120 &&
-      !/due|термін|до |turned in|здано|missing|пропущено|чернетка/i.test(line)
-    ) || "Google Classroom").slice(0,150);
-    const dueDate = parseDue(text);
-    const statusMatch = text.match(/turned in|handed in|здано|відправлено|missing|пропущено|assigned|призначено|draft|чернетка/i);
-    const href = new URL(anchor.getAttribute("href"), location.href).href;
-    const id = "classroom-list|" + href.split("?")[0] + "|" + assignmentTitle;
+    const heading=clean(card.querySelector('h1,h2,h3,h4,[role="heading"]')?.innerText||"");
+    const anchorText=clean(anchor.innerText||anchor.getAttribute("aria-label")||"");
+    const title=(heading && heading.length>2 ? heading : anchorText).slice(0,220);
+    if(title.length<3) return null;
+
+    // In the global To-do list, course/class name is usually a separate short
+    // line in the assignment card. Prefer explicit class/course links and labels.
+    const courseLink=[...card.querySelectorAll("a[href]")].find(a =>
+      a!==anchor && /\/c\/[^/]+/.test(a.getAttribute("href")||""));
+    const labelledCourse=card.querySelector('[aria-label*="class"],[aria-label*="Class"],[aria-label*="клас"],[data-course-name]');
+    const lines=raw.split(/\n+/).map(clean).filter(Boolean);
+    const course=clean(courseLink?.innerText ||
+      labelledCourse?.getAttribute("data-course-name") ||
+      labelledCourse?.getAttribute("aria-label") ||
+      lines.find(line=>line!==title && line.length>=2 && line.length<=120 &&
+        !/^(due|термін|до |запізн|missing|пропущено|turned in|здано|assigned|призначено)/i.test(line)) ||
+      "Предмет не визначено").slice(0,150);
+
+    const status=text.match(/turned in|handed in|здано|відправлено|missing|пропущено|assigned|призначено|draft|чернетка|late|прострочено/i);
+    const id="classroom-todo:"+href.split("?")[0];
     return {
-      id, source:"google-classroom-list", sender:"Google Classroom",
-      subject:assignmentTitle, course, assignmentTitle,
-      assignmentDetails:text.slice(0,1200), dueDate, excerpt:text.slice(0,1800),
-      assignmentDetected:true, classroomUrl:href,
-      submissionStatus:statusMatch ? statusMatch[0] : "",
-      score:null, maxScore:null, comment:"",
-      receivedAt:new Date().toISOString(), firstSeen:new Date().toISOString(),
+      id, source:"google-classroom-todo", sender:"Google Classroom",
+      subject:title, assignmentTitle:title, course,
+      assignmentDetails:text.slice(0,1500), excerpt:text.slice(0,2000),
+      dueDate:dateFromText(text), submissionStatus:status?status[0]:"",
+      classroomUrl:href, assignmentDetected:true,
+      score:null,maxScore:null,comment:"",
+      receivedAt:new Date().toISOString(),firstSeen:new Date().toISOString(),
       previewOnly:true
     };
   }
 
   async function scan() {
-    if (!/todos|coursework|\/c\//i.test(location.pathname)) return;
-    const records = [];
-    const seen = new Set();
-    for (const anchor of document.querySelectorAll("a[href]")) {
-      if (!isVisible(anchor) || !likelyAssignmentLink(anchor)) continue;
-      const item = extractCard(anchor);
-      if (!item || seen.has(item.id)) continue;
+    if(!isAllTasksPage()) return;
+    const records=[], seen=new Set();
+    // Scan links with their own URLs. Exclude navigation links and only keep
+    // links whose surrounding card looks like a task.
+    for(const a of document.querySelectorAll('a[href]')) {
+      if(!visible(a)) continue;
+      const href=a.getAttribute("href")||"";
+      if(!/\/(?:a|coursework)\//i.test(href) && !/assignment|завдан|задани/i.test(a.innerText||"")) continue;
+      const item=extract(a);
+      if(!item || seen.has(item.id)) continue;
       seen.add(item.id);
       records.push(item);
     }
-    if (!records.length) return;
-    const stored = await chrome.storage.local.get(STORE_KEY);
-    const existing = Array.isArray(stored[STORE_KEY]) ? stored[STORE_KEY] : [];
-    const byId = new Map(existing.map(item => [item.id,item]));
-    for (const item of records) {
-      const previous = byId.get(item.id);
-      byId.set(item.id, previous ? {...previous,...item,firstSeen:previous.firstSeen} : item);
+    if(!records.length) return;
+    const stored=await chrome.storage.local.get(STORE_KEY);
+    const existing=Array.isArray(stored[STORE_KEY])?stored[STORE_KEY]:[];
+    const map=new Map(existing.map(x=>[x.id,x]));
+    for(const item of records) {
+      const prev=map.get(item.id);
+      map.set(item.id,prev?{...prev,...item,firstSeen:prev.firstSeen}:item);
     }
     await chrome.storage.local.set({
-      [STORE_KEY]:[...byId.values()].slice(-MAX_ITEMS),
-      voidStudyClassroomLastScan:new Date().toISOString()
+      [STORE_KEY]:[...map.values()].slice(-MAX_ITEMS),
+      voidStudyClassroomLastScan:new Date().toISOString(),
+      voidStudyClassroomLastCount:records.length
     });
   }
 
-  function queueScan() {
-    if (queued) return;
-    queued = true;
-    setTimeout(() => { queued = false; scan().catch(() => {}); }, 900);
+  function queue() {
+    if(queued) return;
+    queued=true;
+    setTimeout(()=>{queued=false;scan().catch(()=>{});},1000);
   }
-  new MutationObserver(queueScan).observe(document.documentElement,{childList:true,subtree:true});
-  queueScan();
-  window.addEventListener("popstate",queueScan);
-  document.addEventListener("click",event => {
-    if (event.target.closest("a[href]")) setTimeout(queueScan,700);
-  },true);
+  new MutationObserver(queue).observe(document.documentElement,{childList:true,subtree:true});
+  queue();
+  window.addEventListener("popstate",queue);
+  document.addEventListener("click",e=>{if(e.target.closest("a"))setTimeout(queue,900);},true);
+  // Virtualized lists may append cards while scrolling; mutations trigger rescans.
 })();
