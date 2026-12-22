@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: void-study
+    name: void-study-kyrylo
     runtime: static
     rootDir: website
     buildCommand: echo "Static site - no build required"
