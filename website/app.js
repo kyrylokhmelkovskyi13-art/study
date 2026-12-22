@@ -263,13 +263,18 @@ function render() {
 }
 function renderJournal() {
   const host = $("#journalMatrix"); if (!host) return;
-  const subjects = [...new Set(grades.map(g => g.subject))].sort();
-  const dates = [...new Set(grades.map(g => g.date).filter(Boolean))].sort();
-  if (!subjects.length || !dates.length) {
-    host.innerHTML = '<div class="empty compact"><h3>Журнал поки порожній</h3><p>Додай оцінки з датами — предмети та числа з’являться тут.</p></div>';
+  if (!grades.length) {
+    host.innerHTML = '<div class="empty compact"><h3>Журнал поки порожній</h3><p>Коли оцінки з’являться у програмі, вони відобразяться тут.</p></div>';
     return;
   }
-  host.innerHTML = '<div class="table-wrap"><table class="journal-table"><thead><tr><th>ПРЕДМЕТ</th>' + dates.map(d => '<th>' + escapeHtml(new Date(d + "T00:00:00").toLocaleDateString("uk-UA",{day:"2-digit",month:"short"})) + '</th>').join("") + '</tr></thead><tbody>' + subjects.map(subject => '<tr><th>' + escapeHtml(subject) + '</th>' + dates.map(date => { const g=grades.find(x=>x.subject===subject && x.date===date); return '<td>' + (g ? '<b class="journal-grade">' + g.score + '/' + g.maxScore + '</b>' : '<span class="journal-blank">—</span>') + '</td>'; }).join("") + '</tr>').join("") + '</tbody></table></div>';
+  const subjects = [...new Set(grades.map(g => g.subject || "Без предмета"))].sort();
+  const dated = [...new Set(grades.map(g => g.date).filter(Boolean))].sort();
+  const dates = [...dated, ...(grades.some(g => !g.date) ? ["__no_date__"] : [])];
+  const columns = dates.map(d => d === "__no_date__" ? "Без дати" : new Date(d + "T00:00:00").toLocaleDateString("uk-UA",{day:"2-digit",month:"short"}));
+  host.innerHTML = '<div class="table-wrap"><table class="journal-table"><thead><tr><th>ПРЕДМЕТ</th>' + columns.map(d => '<th>' + escapeHtml(d) + '</th>').join("") + '</tr></thead><tbody>' + subjects.map(subject => '<tr><th>' + escapeHtml(subject) + '</th>' + dates.map(date => {
+    const matches = grades.filter(x => (x.subject || "Без предмета") === subject && (date === "__no_date__" ? !x.date : x.date === date));
+    return '<td>' + (matches.length ? matches.map(g => '<b class="journal-grade">' + g.score + '/' + g.maxScore + '</b>').join(" ") : '<span class="journal-blank">—</span>') + '</td>';
+  }).join("") + '</tr>').join("") + '</tbody></table></div>';
 }
 function escapeHtml(value) {
   return String(value).replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
