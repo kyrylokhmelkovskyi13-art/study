@@ -138,6 +138,7 @@ $("#clearButton").addEventListener("click", () => {
 });
 $("#maxScoreInput").value = "12";
 render();
+renderClassroom();
 
 // Ask the installed extension for its local archive when the dashboard opens.
 window.addEventListener("load", () => window.setTimeout(requestClassroomSync, 300));
