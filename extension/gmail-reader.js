@@ -9,15 +9,15 @@
   const MAX_ITEMS = 5000;
   let scanQueued = false;
 
-  const clean = value => String(value || "").replace(/\\s+/g, " ").trim();
-  const classroomSender = email => /(^|[.@])classroom\\.google\\.com$/i.test(email || "") ||
-    /(^|[.@])google\\.com$/i.test(email || "") && /classroom/i.test(email || "");
+  const clean = value => String(value || "").replace(/\s+/g, " ").trim();
+  const classroomSender = email => /(^|[.@])classroom\.google\.com$/i.test(email || "") ||
+    /(^|[.@])google\.com$/i.test(email || "") && /classroom/i.test(email || "");
 
   function extractGrade(text) {
     const patterns = [
-      /(?:grade|оцінка|оценка)\\s*[:：]?\\s*(\\d+(?:[.,]\\d+)?)\\s*(?:\\/|із|из|out of)\\s*(\\d+(?:[.,]\\d+)?)/i,
-      /(?:you received|ви отримали|вы получили)\\s*(\\d+(?:[.,]\\d+)?)\\s*(?:out of|із|из|\\/)\\s*(\\d+(?:[.,]\\d+)?)/i,
-      /(?:graded|оцінено|оценено)[\\s\\S]{0,100}?(\\d+(?:[.,]\\d+)?)\\s*\\/\\s*(\\d+(?:[.,]\\d+)?)/i
+      /(?:grade|оцінка|оценка)\s*[:：]?\s*(\d+(?:[.,]\d+)?)\s*(?:\/|із|из|out of)\s*(\d+(?:[.,]\d+)?)/i,
+      /(?:you received|ви отримали|вы получили)\s*(\d+(?:[.,]\d+)?)\s*(?:out of|із|из|\/)\s*(\d+(?:[.,]\d+)?)/i,
+      /(?:graded|оцінено|оценено)[\s\S]{0,100}?(\d+(?:[.,]\d+)?)\s*\/\s*(\d+(?:[.,]\d+)?)/i
     ];
     for (const pattern of patterns) {
       const match = text.match(pattern);
@@ -74,9 +74,9 @@
       const dateNode = wrapper?.querySelector("[title]");
       const date = clean(dateNode?.getAttribute("title") || "");
       const grade = extractGrade(body);
-      const courseMatch = body.match(/(?:class|course|клас|курс)\\s*[:：]?\\s*([^\\n]{2,100})/i);
-      const teacherMatch = body.match(/(?:teacher|вчитель|учитель)\\s*[:：]?\\s*([^\\n]{2,100})/i);
-      const commentMatch = body.match(/(?:private comment|коментар|комментар)[\\s:：-]*([\\s\\S]{1,1000})/i);
+      const courseMatch = body.match(/(?:class|course|клас|курс)\s*[:：]?\s*([^\n]{2,100})/i);
+      const teacherMatch = body.match(/(?:teacher|вчитель|учитель)\s*[:：]?\s*([^\n]{2,100})/i);
+      const commentMatch = body.match(/(?:private comment|коментар|комментар)[\s:：-]*([\s\S]{1,1000})/i);
       const id = messageIdentity(sender, localSubject, body, date);
       records.push({
         id,
