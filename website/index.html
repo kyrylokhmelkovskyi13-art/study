@@ -26,8 +26,8 @@
 
   <main class="content">
     <section id="welcomeScreen" class="welcome-screen"><div class="welcome-mark">V</div><p class="eyebrow">ТВІЙ ОСОБИСТИЙ НАВЧАЛЬНИЙ ПРОСТІР</p><h1>VOID <span>STUDY</span></h1><p>Успіхи, оцінки та завдання — в одному місці.</p><button id="continueButton" class="primary-button" type="button">Продовжити <span>→</span></button></section>
-    <div id="appShell"><header class="top">
-      <div><p class="eyebrow">ТВІЙ НАВЧАЛЬНИЙ ПРОСТІР</p><h1 id="pageTitle">Дом</h1><p class="muted" id="pageSubtitle">Твій навчальний прогрес в одному місці.</p></div>
+    <div id="appShell" hidden><header class="top">
+      <div><p class="eyebrow">ТВІЙ НАВЧАЛЬНИЙ ПРОСТІР</p><h1 id="pageTitle">Дом</h1><p class="muted" id="pageSubtitle">Твоя успеваемость и результаты обучения.</p></div>
       <div class="top-actions"><span class="connection"><i></i>ЛОКАЛЬНИЙ РЕЖИМ</span><button id="syncClassroomButton" class="primary-button" type="button"><span>↻</span> Синхронізувати Classroom</button></div>
     </header>
 
@@ -63,7 +63,7 @@
         </section>
 
         <section id="grades" class="section" data-view="journal">
-          <div class="section-heading"><div><p class="eyebrow">ТРИМАЙ УСЕ ПІД КОНТРОЛЕМ</p><h2>Журнал оцінок</h2></div></div>
+          <div class="section-heading"><div><p class="eyebrow">ТРИМАЙ УСЕ ПІД КОНТРОЛЕМ</p><h2>Усі оцінки</h2></div></div>
           <div id="journalMatrix"></div>
           <form id="gradeForm" class="grade-form">
             <input id="subjectInput" placeholder="Предмет" maxlength="70" required>
@@ -75,7 +75,7 @@
           </form>
           <div class="grade-tools"><button id="exportButton" type="button">Експортувати резервну копію</button><button id="importButton" type="button">Відновити з копії</button><button id="clearButton" type="button">Очистити локальні дані</button><input id="importFile" type="file" accept="application/json,.json" hidden></div>
           <div class="table-wrap"><table><thead><tr><th>ПРЕДМЕТ</th><th>РОБОТА</th><th>БАЛИ</th><th>ДАТА</th><th></th></tr></thead><tbody id="gradeRows"></tbody></table></div>
-          <p class="privacy-note">Оцінки зберігаються локально в цьому браузері. Вони не надсилаються на GitHub або Render. Експортуй резервну копію, щоб зберегти їх.</p>
+          <p class="privacy-note">Усі оцінки зберігаються локально в цьому браузері. Для резервної копії скористайся експортом.</p>
         </section>
       </div>
 
@@ -87,16 +87,7 @@
           <div class="calendar-selected"><span class="selected-dot"></span><span id="selectedDateLabel">Сьогодні</span><span class="today-label">СЬОГОДНІ</span></div>
         </section>
 
-        <section class="panel tasks-panel" id="tasks">
-          <div class="panel-heading"><div><p class="eyebrow">НЕ ВТРАЧАЙ РИТМ</p><h2>Найближчі події</h2></div><span class="task-count">—</span></div>
-          <form id="taskForm" class="task-form">
-            <input id="taskTitle" maxlength="100" placeholder="Назва завдання" required>
-            <input id="taskSubject" maxlength="70" placeholder="Предмет (необов’язково)">
-            <div class="task-form-row"><input id="taskDate" type="date" required><input id="taskTime" type="time" aria-label="Час"></div>
-            <button class="create-activity" type="submit">+ Створити завдання</button>
-          </form>
-          <div id="taskList" class="task-list"></div>
-        </section>
+
 
         <section class="brand-panel" id="settings"><div class="brand-mark">V</div><div><strong>VOID STUDY</strong><small>ОСОБИСТИЙ НАВЧАЛЬНИЙ ПРОСТІР</small></div><span class="brand-glow"></span></section>
         <section class="panel privacy-panel" id="messages"><span class="privacy-icon">⌁</span><div><strong>Твої дані залишаються локально</strong><p>Ця панель зберігає оцінки в цьому браузері. Для синхронізації Gmail використовується встановлене розширення.</p></div></section>
