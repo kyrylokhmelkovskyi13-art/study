@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "VOID STUDY",
-  "version": "0.5.3",
-  "description": "Навчальна панель із локальним збереженням даних та збором повідомлень Google Classroom.",
+  "version": "0.6.0",
+  "description": "Збір доступних завдань і оцінок Google Classroom та повідомлень Gmail.",
   "permissions": [
     "storage"
   ],
@@ -12,7 +12,8 @@
   },
   "host_permissions": [
     "https://mail.google.com/*",
-    "https://study-8mfw.onrender.com/*"
+    "https://study-8mfw.onrender.com/*",
+    "https://classroom.google.com/*"
   ],
   "content_scripts": [
     {
@@ -30,6 +31,15 @@
       ],
       "js": [
         "website-bridge.js"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://classroom.google.com/*"
+      ],
+      "js": [
+        "classroom-reader.js"
       ],
       "run_at": "document_idle"
     }
