@@ -34,9 +34,9 @@
     // Accept only an explicit earned/maximum score shown in the visible card.
     // Never infer a grade from a status, percentage, or missing assignment.
     const patterns = [
-      /(?:оцінка|оценка|grade|бал(?:и|ів)?)[^\\d]{0,24}(\\d+(?:[.,]\\d+)?)\\s*(?:\\/|із|из|з|out of)\\s*(\\d+(?:[.,]\\d+)?)/i,
-      /(\\d+(?:[.,]\\d+)?)\\s*\\/\\s*(\\d+(?:[.,]\\d+)?)(?:\\s*(?:бал(?:ів|и)?|points?))?/i,
-      /(\\d+(?:[.,]\\d+)?)\\s*(?:із|из|out of)\\s*(\\d+(?:[.,]\\d+)?)/i
+      /(?:оцінка|оценка|grade|бал(?:и|ів)?)[^\d]{0,24}(\d+(?:[.,]\d+)?)\s*(?:\/|із|из|з|out of)\s*(\d+(?:[.,]\d+)?)/i,
+      /(\d+(?:[.,]\d+)?)\s*\/\s*(\d+(?:[.,]\d+)?)(?:\s*(?:бал(?:ів|и)?|points?))?/i,
+      /(\d+(?:[.,]\d+)?)\s*(?:із|из|out of)\s*(\d+(?:[.,]\d+)?)/i
     ];
     for (const pattern of patterns) {
       const match = String(text || "").match(pattern);
