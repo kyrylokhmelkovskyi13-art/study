@@ -3,14 +3,14 @@
 A personal study dashboard with a Chrome extension and a hosted website.
 
 ## Current Gmail capture mode
-- Open Gmail in Chrome and open a Google Classroom notification email.
-- The extension reads only message content rendered in the open Gmail page and saves extracted information in `chrome.storage.local` on this device.
-- Reopening Gmail and opening new Classroom messages adds them to the same local collection. Existing records are deduplicated.
+- Open Gmail in Chrome. The extension quickly scans up to 100 Classroom rows currently rendered in the inbox/list without opening each email, saving sender, subject, date and visible preview locally.
+- When you open a Classroom message/thread, it also reads the rendered body and attempts to extract grades and comments.
+- Returning to Gmail later triggers another scan; previously captured rows are deduplicated and refreshed locally.
 - Use the extension popup to export a JSON backup. The existing website gradebook still has its own import flow; Gmail mail records are not yet automatically merged into the website gradebook.
 - No Google Cloud project, Gmail API, OAuth client, Gmail password, server, or background polling is used by this capture mode.
 
 ## Important limitations
-- Gmail does not expose the entire mailbox to a normal page content script. VOID STUDY can read full content only for Classroom messages that Gmail has rendered, typically after you open the message/thread. It does not silently crawl every old email or access unopened messages.
+- The inbox pass sees only the rows Gmail has currently rendered (up to 100 per scan), and only their visible previews. It cannot retrieve full hidden email bodies, every grade, or private comments from unopened messages. To extract those details, open the relevant message/thread. This is not a complete mailbox sync.
 - The Gmail interface can change, which may require updating the message selectors/parser.
 - Grade and comment formats vary by notification type. Review exported data before relying on it; parser extraction is best-effort.
 - The extension works while Gmail is open. Saved data remains in Chrome extension storage after closing the tab/browser, but clearing extension data or removing the browser profile can erase it. Export backups regularly.
@@ -21,7 +21,7 @@ A personal study dashboard with a Chrome extension and a hosted website.
 1. Open `chrome://extensions`.
 2. Enable Developer mode.
 3. Choose **Load unpacked** and select the repository's `extension` folder.
-4. Open Gmail, open a Classroom email, then open the VOID STUDY extension popup to see the saved count and export data.
+4. Open Gmail inbox. VOID STUDY scans visible Classroom rows automatically; open individual messages only when you need full-body grade/comment extraction. Open the extension popup to see counts and export data.
 
 ## Website data
 The website gradebook continues to store manually entered/imported grades in this browser's local storage. The Gmail reader currently keeps its own local message archive and export file; it does not upload grades to Render or automatically modify the website gradebook.
