@@ -118,11 +118,41 @@
     const title = (heading || clean(document.title).replace(/\s*-\s*Google Classroom.*$/i, "")).slice(0, 220);
     if (title.length < 2) return;
 
-    const courseLink = [...document.querySelectorAll('a[href]')].find(a =>
-      /\/c\/[^/]+/.test(a.getAttribute("href") || "") &&
-      clean(a.innerText).length > 1
+    // A course link must point to the course itself, not a nested assignment
+    // URL (/c/<course>/a/<assignment>). The old broad match often picked the
+    // generic breadcrumb text "assignment" as the subject.
+    const courseLink = [...document.querySelectorAll('a[href]')].find(a => {
+      try {
+        const url = new URL(a.getAttribute("href") || "", location.href);
+        return url.hostname === "classroom.google.com" &&
+          /^\/c\/[^/]+\/?$/.test(url.pathname) &&
+          clean(a.innerText).length > 1 &&
+          !/^(assignment|завдання|задание)$/i.test(clean(a.innerText));
+      } catch { return false; }
+    });
+    const labelledCourse = document.querySelector(
+      '[data-course-name],[aria-label*="клас"],[aria-label*="Class"],[aria-label*="course"],[aria-label*="предмет"]'
     );
-    const course = clean(courseLink?.innerText || "Google Classroom").slice(0, 150);
+    const lines = raw.split(/\n+/).map(clean).filter(Boolean);
+    const courseLine = lines.find(line =>
+      /(?:вчитель|учитель|teacher)\s*:/i.test(line) ||
+      /^\s*\d{1,2}\s*[-–]?[А-ЯІЇЄA-Zа-яіїє]\s*(?:\([^)]*\)\s*)?\S+/i.test(line)
+    );
+    let course = clean(
+      courseLink?.innerText ||
+      labelledCourse?.getAttribute("data-course-name") ||
+      labelledCourse?.getAttribute("aria-label") ||
+      courseLine ||
+      "Google Classroom"
+    );
+    course = course
+      .replace(/^клас\s+/i, "")
+      .replace(/\s*(?:вчитель|учитель|teacher)\s*:.*/i, "")
+      .replace(/^\d{1,2}\s*[-–]?[А-ЯІЇЄA-Zа-яіїє]\s*(?:\([^)]*\)\s*)?/i, "")
+      .replace(/\s+\d+(?:[.,]\d+)?\s*(?:балів|бали|бал|points?).*$/i, "")
+      .trim();
+    if (!course || /^(assignment|завдання|задание)$/i.test(course)) course = "Google Classroom";
+    course = course.slice(0, 150);
     const assignmentUrl = location.href.split("#")[0].split("?")[0];
     const id = "classroom-todo:" + assignmentUrl;
     const now = new Date().toISOString();
