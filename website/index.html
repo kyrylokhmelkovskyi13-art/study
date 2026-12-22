@@ -10,7 +10,7 @@
 <body>
   <aside class="sidebar">
     <div class="brand"><b>V</b><span>VOID STUDY</span></div>
-    <nav><a class="active" href="#">Overview</a><a href="#subjects">Subjects</a><a href="#grades">Grades</a><a href="#analytics">Analytics</a><a href="#settings">Settings</a></nav>
+    <nav><a class="active" href="#">Overview</a><a href="#subjects">Subjects</a><a href="#grades">Grades</a><a href="#classroom">Classroom</a><a href="#analytics">Analytics</a><a href="#settings">Settings</a></nav>
     <div class="side-note">PERSONAL STUDY SPACE<br><small>Local mode</small></div>
   </aside>
   <main class="content">
@@ -18,7 +18,7 @@
     <section class="welcome"><div><p class="eyebrow">VOID STUDY / OVERVIEW</p><h2>Make progress<br><em>visible.</em></h2><p>Add grades as earned points out of the task maximum. Classroom sync will be connected after Google authorization is configured.</p></div><div class="orb"></div></section>
     <section class="metrics"><article><span>Overall average</span><strong id="overallAverage">—</strong><small>Calculated from saved grades</small></article><article><span>Subjects</span><strong id="subjectCount">0</strong><small id="subjectSummary">No subjects yet</small></article><article><span>Graded work</span><strong id="gradeCount">0</strong><small>Saved in this browser</small></article></section>
     <section id="subjects" class="section"><div class="section-title"><div><p class="eyebrow">YOUR CLASSES</p><h2>Subjects</h2></div></div><div id="subjectList" class="subject-grid"></div></section>
-    <section id="grades" class="section"><div class="section-title"><div><p class="eyebrow">GRADEBOOK</p><h2>Your grades</h2></div></div>
+    <section id="classroom" class="section"><div class="section-title"><div><p class="eyebrow">GMAIL CONNECTION</p><h2>Classroom inbox</h2></div><button id="syncClassroomButton" type="button">Sync from Gmail</button></div><p id="syncStatus" class="privacy-note">Connect using the VOID STUDY Chrome extension in this same browser profile.</p><p class="muted">Saved messages: <strong id="classroomCount">0</strong></p><div id="classroomItems" class="classroom-list"></div></section>\n    <section id="grades" class="section"><div class="section-title"><div><p class="eyebrow">GRADEBOOK</p><h2>Your grades</h2></div></div>
       <form id="gradeForm" class="grade-form">
         <input id="subjectInput" placeholder="Subject" maxlength="70" required>
         <input id="titleInput" placeholder="Assignment / test" maxlength="100" required>
