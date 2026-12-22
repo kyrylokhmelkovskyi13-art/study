@@ -39,7 +39,7 @@ function normalizeGrade(item) {
   const title = String(item.title || "").trim();
   const date = String(item.date || "");
   if (subject.length > 70 || title.length > 100 || date.length > 10) return null;
-  return { subject, title, score, maxScore, date };
+  return { subject, title, score, maxScore, date, sourceId: String(item.sourceId || "") };
 }
 function loadTasks() {
   try {
@@ -119,7 +119,17 @@ function renderAssignments() {
 function mergeClassroomItems(items) {
   if (!Array.isArray(items)) return;
   const byId = new Map(classroomItems.map(item => [item.id, item]));
-  for (const item of items) if (item && typeof item.id === "string") byId.set(item.id, { ...byId.get(item.id), ...item });
+  for (const item of items) if (item && typeof item.id === "string") {
+    const previous = byId.get(item.id) || {};
+    const merged = { ...previous, ...item };
+    // A later task-list scan may not contain the grade; don't erase a grade
+    // previously captured from a visible graded card or Classroom email.
+    if (item.score == null && Number.isFinite(Number(previous.score)) && previous.score !== null) {
+      merged.score = previous.score;
+      merged.maxScore = previous.maxScore;
+    }
+    byId.set(item.id, merged);
+  }
   classroomItems = [...byId.values()].slice(-500); saveClassroomItems();
   let added = 0;
   for (const item of items) {
@@ -128,8 +138,10 @@ function mergeClassroomItems(items) {
     const subject = String(item.course || "Google Classroom").slice(0,70);
     const title = String(item.subject || "Classroom assignment").slice(0,100);
     const date = String(item.receivedAt || "").slice(0,10);
-    const duplicate = grades.some(g => g.subject === subject && g.title === title && g.score === score && g.maxScore === maxScore && g.date === date);
-    if (!duplicate) { grades.push({subject,title,score,maxScore,date}); added++; }
+    const sourceId = String(item.id || "");
+    const duplicate = grades.some(g => (sourceId && g.sourceId === sourceId) ||
+      (g.subject === subject && g.title === title && g.score === score && g.maxScore === maxScore && g.date === date));
+    if (!duplicate) { grades.push({subject,title,score,maxScore,date,sourceId}); added++; }
   }
   if (added) save();
   const status = $("#syncStatus"); if (status) status.textContent = `Синхронізовано повідомлень Classroom: ${items.length}; додано оцінок: ${added}.`;
