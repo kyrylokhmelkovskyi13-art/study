@@ -1,8 +1,16 @@
 {
   "manifest_version": 3,
   "name": "VOID STUDY",
-  "version": "0.1.1",
-  "description": "A lightweight personal study dashboard.",
+  "version": "0.2.0",
+  "description": "A lightweight, read-only Google Classroom grade exporter.",
+  "permissions": ["identity"],
+  "oauth2": {
+    "client_id": "REPLACE_WITH_GOOGLE_OAUTH_CLIENT_ID",
+    "scopes": [
+      "https://www.googleapis.com/auth/classroom.courses.readonly",
+      "https://www.googleapis.com/auth/classroom.coursework.me.readonly"
+    ]
+  },
   "action": {
     "default_title": "VOID STUDY",
     "default_popup": "popup.html"
