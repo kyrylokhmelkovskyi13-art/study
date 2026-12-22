@@ -11,22 +11,21 @@
     <header>
       <div class="brand-mark">V</div>
       <div><h1>VOID STUDY</h1><p>Your study space</p></div>
-      <span class="status">READ ONLY</span>
+      <span class="status">LOCAL</span>
     </header>
     <section class="hero">
-      <p class="eyebrow">GOOGLE CLASSROOM</p>
-      <h2>Your grades,<br><span>one export away.</span></h2>
-      <p class="muted">Read-only access. This extension cannot change grades or submit schoolwork.</p>
+      <p class="eyebrow">GMAIL CLASSROOM READER</p>
+      <h2>Your school updates,<br><span>saved locally.</span></h2>
+      <p class="muted">Open a Classroom email in Gmail. VOID STUDY reads the message displayed on screen and saves it in this browser.</p>
     </section>
     <section class="stats">
-      <article><span>Courses found</span><strong id="courseCount">—</strong></article>
-      <article><span>Graded items</span><strong id="gradeCount">—</strong></article>
+      <article><span>Saved messages</span><strong id="mailCount">0</strong></article>
+      <article><span>Messages with grades</span><strong id="gradeCount">0</strong></article>
     </section>
-    <button id="syncButton" type="button">Connect &amp; read grades</button>
-    <button id="exportButton" type="button" disabled>Download grades backup</button>
-    <button id="disconnectButton" type="button">Disconnect Google</button>
-    <p id="extensionStatus" class="notice" role="status" aria-live="polite">Google OAuth setup is required before connecting.</p>
-    <p class="footnote">No background polling. Data is fetched only when you press Connect.</p>
+    <p id="extensionStatus" class="notice" role="status" aria-live="polite">Open mail.google.com and open a Google Classroom message.</p>
+    <button id="exportButton" type="button" disabled>Export saved Classroom data</button>
+    <button id="clearButton" type="button">Clear saved mail data</button>
+    <p class="footnote">Local storage only. No Google Cloud, Gmail API, password access, or server upload. Only opened/rendered messages can be read; old messages may need to be opened once.</p>
   </main>
   <script src="popup.js"></script>
 </body>
