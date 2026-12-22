@@ -30,6 +30,27 @@
     return "";
   }
 
+  function gradeFromText(text) {
+    // Accept only an explicit earned/maximum score shown in the visible card.
+    // Never infer a grade from a status, percentage, or missing assignment.
+    const patterns = [
+      /(?:оцінка|оценка|grade|бал(?:и|ів)?)[^\\d]{0,24}(\\d+(?:[.,]\\d+)?)\\s*(?:\\/|із|из|з|out of)\\s*(\\d+(?:[.,]\\d+)?)/i,
+      /(\\d+(?:[.,]\\d+)?)\\s*\\/\\s*(\\d+(?:[.,]\\d+)?)(?:\\s*(?:бал(?:ів|и)?|points?))?/i,
+      /(\\d+(?:[.,]\\d+)?)\\s*(?:із|из|out of)\\s*(\\d+(?:[.,]\\d+)?)/i
+    ];
+    for (const pattern of patterns) {
+      const match = String(text || "").match(pattern);
+      if (!match) continue;
+      const score = Number(match[1].replace(",", "."));
+      const maxScore = Number(match[2].replace(",", "."));
+      if (Number.isFinite(score) && Number.isFinite(maxScore) &&
+          maxScore > 0 && score >= 0 && score <= maxScore && maxScore <= 10000) {
+        return { score, maxScore };
+      }
+    }
+    return null;
+  }
+
   function extract(anchor) {
     const card=findCard(anchor);
     if(!card || !visible(card)) return null;
@@ -58,6 +79,7 @@
       "Предмет не визначено").slice(0,150);
 
     const status=text.match(/turned in|handed in|здано|відправлено|missing|пропущено|assigned|призначено|draft|чернетка|late|прострочено/i);
+    const grade=gradeFromText(text);
     const id="classroom-todo:"+href.split("?")[0];
     return {
       id, source:"google-classroom-todo", sender:"Google Classroom",
@@ -65,7 +87,7 @@
       assignmentDetails:text.slice(0,1500), excerpt:text.slice(0,2000),
       dueDate:dateFromText(text), submissionStatus:status?status[0]:"",
       classroomUrl:href, assignmentDetected:true,
-      score:null,maxScore:null,comment:"",
+      score:grade?.score ?? null,maxScore:grade?.maxScore ?? null,comment:"",
       receivedAt:new Date().toISOString(),firstSeen:new Date().toISOString(),
       previewOnly:true
     };
