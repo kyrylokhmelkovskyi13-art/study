@@ -180,3 +180,21 @@ footer span{padding:0 5px;color:#a58cff}
 .journal-grade{display:inline-block;padding:5px 8px;border-radius:8px;background:#a78bfa19;color:#c6b5ff}
 .journal-blank{color:#514e5e}
 @media(max-width:650px){.sidebar .nav-group{display:block;margin:10px 0 0}.sidebar .nav-label{display:none}.sidebar .main-nav{grid-template-columns:repeat(3,1fr)}.sidebar .main-nav a{justify-content:center;min-height:36px;padding:0 5px;font-size:10px}.sidebar .main-nav .nav-icon{width:auto}.content{padding-top:15px}}
+
+/* Welcome screen: always the first view on every visit */
+body:has(#welcomeScreen:not([hidden])){overflow:hidden;min-height:100svh}
+body:has(#welcomeScreen:not([hidden])) .sidebar{display:none}
+body:has(#welcomeScreen:not([hidden])) .content{width:100%;min-height:100svh;margin:0;padding:0}
+.welcome-screen{height:100svh;min-height:100svh;box-sizing:border-box;overflow:hidden;position:relative;background:radial-gradient(ellipse at 50% 43%,rgba(142,111,255,.16),transparent 42%),linear-gradient(145deg,#0b0c11 0%,#11111b 52%,#0b0c11 100%)}
+.welcome-screen:before,.welcome-screen:after{content:"";position:absolute;width:280px;height:280px;border:1px solid rgba(173,151,255,.09);border-radius:50%;pointer-events:none}
+.welcome-screen:before{top:-160px;right:-90px}.welcome-screen:after{bottom:-190px;left:-80px}
+.welcome-mark{width:76px;height:76px;border:1px solid rgba(255,255,255,.22);background:linear-gradient(145deg,#c4b2ff,#7656dc);box-shadow:0 0 70px rgba(141,108,255,.25),inset 0 1px rgba(255,255,255,.4)}
+.welcome-screen .eyebrow{letter-spacing:2.5px;color:#a99bd5}
+.welcome-screen h1{font-size:clamp(42px,7vw,76px);font-weight:850;letter-spacing:5px}
+.welcome-screen>p:not(.eyebrow){font-size:14px;max-width:340px;line-height:1.7}
+.welcome-screen .primary-button{min-width:170px;min-height:48px;border:1px solid rgba(255,255,255,.17);border-radius:13px;font-size:13px;box-shadow:0 12px 34px rgba(117,89,220,.25);cursor:pointer}
+#appShell[hidden]{display:none!important}
+.assignment-card{background:linear-gradient(145deg,#1b1b27,#13141b);border-radius:16px}
+.section{scroll-margin-top:20px}
+.journal-table th,.journal-table td{padding:14px 16px}
+@media(max-width:650px){.welcome-screen{padding:22px}.welcome-screen h1{letter-spacing:3px}.welcome-screen>p:not(.eyebrow){font-size:12px}}
