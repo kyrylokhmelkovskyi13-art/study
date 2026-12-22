@@ -1,17 +1,16 @@
 # Security requirements
 
-VOID STUDY handles personal educational records. Treat grades, course names, assignment details, and Google account identifiers as private data.
+VOID STUDY may process personal educational records. Treat grades, course names, assignment details, comments, sender addresses, and email excerpts as private data.
 
-Before enabling sync:
-- Confirm the school account is permitted to authorize the app and the required Google Classroom API scopes.
-- Use OAuth authorization code flow on the server with state and PKCE where supported.
-- Keep the Google client secret and refresh tokens on the server only.
-- Request the minimum read-only Classroom scopes; never request permission to submit work or change grades.
-- Encrypt refresh tokens at rest and provide a revoke/disconnect action.
-- Enroll one device using a short-lived, single-use code. Store only a hash of the device credential server-side; support revocation and rotation.
-- Do not trust a Chrome extension ID as proof of identity; it is public and can be copied.
-- Require HTTPS, rate limits, input validation, and authorization on every private API route.
-- Keep the repository free of personal grades, screenshots, tokens, and school identifiers.
-- Make the website shell public if needed, but never embed private grade data in static assets or unauthenticated page responses.
+## Gmail page reader
+- The optional Gmail reader runs only on `https://mail.google.com/*`.
+- It reads Classroom-sender messages that Gmail has rendered in the open page; it does not use Gmail API, OAuth, passwords, cookies, or a server.
+- Message records are stored in Chrome extension local storage. No message content is transmitted by this feature.
+- The extension host permission for Gmail is necessary to inspect the rendered page. Users should review this permission before installing.
+- The parser is best-effort and must not be treated as an authoritative school record.
+- Do not export or share private comments or other students' information.
 
-The device credential should be stored using Chrome extension storage and be revocable. It is not a substitute for Google OAuth consent or school administrator approval.
+## General
+- Never commit real grades, screenshots, access tokens, or school identifiers.
+- Clearing extension data or deleting the Chrome profile may erase locally stored records. Keep private JSON backups in a safe location.
+- If future versions add remote sync, require explicit consent, HTTPS, authentication, data minimization, and a clear revoke/delete path.
