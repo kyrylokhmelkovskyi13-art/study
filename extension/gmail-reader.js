@@ -37,7 +37,7 @@
   }
 
   function extractAssignment(body, subject) {
-    const lines = String(body || "").split(/\\n+/).map(clean).filter(Boolean);
+    const lines = String(body || "").split(/\n+/).map(clean).filter(Boolean);
     const courseLine = lines.find(line => /вчитель:|teacher:/i.test(line)) || "";
     const titleLine = lines.find(line => /урок\s*№|домашн|захист навчаль|проєкт|практичн|контрольн|виконати/i.test(line) && line.length > 8) || "";
     const detailsLine = lines.find(line => /надіслати|зіграти|виконати|зробити|прочитати|підготувати/i.test(line) && line !== titleLine) || "";
