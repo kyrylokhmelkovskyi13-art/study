@@ -7,13 +7,11 @@ function normalizeGrade(item) {
   // Older backups used a 0–100 score without a maximum field.
   const maxScore = Number(item.maxScore ?? 100);
   if (!Number.isFinite(score) || !Number.isFinite(maxScore) || maxScore <= 0 || score < 0 || score > maxScore) return null;
-  return {
-    subject: String(item.subject || ""),
-    title: String(item.title || ""),
-    score,
-    maxScore,
-    date: String(item.date || "")
-  };
+  const subject = String(item.subject || "").trim();
+  const title = String(item.title || "").trim();
+  const date = String(item.date || "");
+  if (subject.length > 70 || title.length > 100 || date.length > 10) return null;
+  return { subject, title, score, maxScore, date };
 }
 function load() {
   try {
@@ -22,8 +20,13 @@ function load() {
   } catch { return []; }
 }
 function save() {
-  localStorage.setItem(KEY, JSON.stringify(grades));
-  render();
+  try {
+    localStorage.setItem(KEY, JSON.stringify(grades));
+    render();
+  } catch (error) {
+    alert("Could not save changes in this browser. Your previous saved grades were not intentionally cleared. Export a backup and check available browser storage.");
+    console.error("VOID STUDY local save failed:", error);
+  }
 }
 function average(items) {
   if (!items.length) return "—";
@@ -78,7 +81,8 @@ $("#importFile").addEventListener("change", async event => {
     const parsed = JSON.parse(await file.text());
     if (!Array.isArray(parsed)) throw new Error("Invalid format");
     const imported = parsed.map(normalizeGrade);
-    if (imported.some(g => !g || !g.subject || !g.title)) throw new Error("Invalid format");
+    if (imported.length > 5000 || imported.some(g => !g || !g.subject || !g.title)) throw new Error("Invalid format");
+    if (!confirm("Import " + imported.length + " grades? This replaces the grades currently saved in this browser. Export a backup first if you want to keep them.")) return;
     grades = imported;
     save();
   } catch { alert("Could not import this file. Choose a valid VOID STUDY JSON export."); }
