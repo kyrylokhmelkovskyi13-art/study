@@ -1,3 +1,3 @@
 document.getElementById("openDashboard").addEventListener("click", () => {
-  chrome.tabs.create({ url: "https://void-study.onrender.com" });
+  alert("The VOID STUDY website will open here after the Render deployment is configured.");
 });
