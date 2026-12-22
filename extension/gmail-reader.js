@@ -58,6 +58,48 @@
     window.dispatchEvent(new CustomEvent("void-study-mail-saved", { detail: { count: records.length } }));
   }
 
+  // Fast inbox pass: capture only the sender, subject, date and preview that
+  // Gmail already renders in the message list. This does not open messages.
+  function scanInboxRows() {
+    const records = [];
+    const rows = [...document.querySelectorAll("tr.zA")].slice(0, 100);
+    for (const row of rows) {
+      const senderNode = row.querySelector("[email], .yW span");
+      const senderEmail = clean(senderNode?.getAttribute("email") || "");
+      const senderName = clean(senderNode?.getAttribute("name") || senderNode?.textContent || "");
+      const isClassroom = classroomSender(senderEmail) ||
+        /google classroom|classroom/i.test(senderName);
+      if (!isClassroom) continue;
+
+      const subjectNode = row.querySelector(".bog");
+      const snippetNode = row.querySelector(".y2");
+      const dateNode = row.querySelector(".xW [title], .xW");
+      const subjectText = clean(subjectNode?.textContent || "");
+      const snippet = clean(snippetNode?.textContent || "").slice(0, 500);
+      const date = clean(dateNode?.getAttribute("title") || dateNode?.textContent || "");
+      if (!subjectText && !snippet) continue;
+
+      const sender = senderEmail || senderName || "Google Classroom";
+      const id = ["inbox-preview", sender, subjectText, date, snippet].join("|").toLowerCase();
+      records.push({
+        id,
+        source: "gmail-classroom-preview",
+        sender,
+        subject: subjectText.slice(0, 250),
+        course: "",
+        teacher: "",
+        score: null,
+        maxScore: null,
+        comment: "",
+        excerpt: snippet,
+        receivedAt: date,
+        firstSeen: new Date().toISOString(),
+        previewOnly: true
+      });
+    }
+    return records;
+  }
+
   async function scan() {
     const subject = extractSubject();
     const records = [];
