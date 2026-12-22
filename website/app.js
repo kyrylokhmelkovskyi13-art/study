@@ -90,6 +90,32 @@ function renderClassroom() {
     return `<article class="classroom-card"><div class="classroom-card-top"><strong>${heading}</strong>${grade}</div><p>${preview}</p>${comment}<small>${escapeHtml(item.receivedAt || "")}</small></article>`;
   }).join("") : `<div class="empty compact"><h3>Повідомлень Classroom ще не синхронізовано</h3><p>Відкрий цей сайт у тому самому профілі Chrome, де встановлено розширення VOID STUDY, а потім натисни «Синхронізувати Classroom».</p></div>`;
   const count = $("#classroomCount"); if (count) count.textContent = classroomItems.length;
+  renderAssignments();
+}
+function parseDueDate(text) {
+  const months = { "січ":0,"лют":1,"бер":2,"квіт":3,"трав":4,"черв":5,"лип":6,"серп":7,"вер":8,"жовт":9,"лист":10,"груд":11 };
+  const match = String(text || "").match(/(?:до\s*)?(\d{1,2})\s*(січ|лют|бер|квіт|трав|черв|лип|серп|вер|жовт|лист|груд)/i);
+  if (!match) return "";
+  const now = new Date(); let year = now.getFullYear(); const month = months[match[2].toLowerCase()];
+  if (month < now.getMonth() - 1) year++;
+  return dateKey(new Date(year, month, Number(match[1])));
+}
+function renderAssignments() {
+  const host = $("#assignmentList"); if (!host) return;
+  const items = classroomItems.filter(item => item.assignmentTitle || item.assignmentDetails || /на завтра|до \d{1,2}\s*(?:груд|січ|лют|бер|квіт|трав|черв|лип|серп|вер|жовт|лист)/i.test(item.excerpt || ""));
+  const unique = new Map();
+  for (const item of items) {
+    const key = [item.course || "", item.assignmentTitle || item.subject || "", item.dueDate || ""].join("|");
+    if (!unique.has(key)) unique.set(key, item);
+  }
+  const list = [...unique.values()].reverse();
+  const status = $("#assignmentStatus");
+  if (status) status.textContent = list.length ? `Знайдено завдань у повідомленнях: ${list.length}. Нагадування з пошти не підтверджує, чи роботу вже здано.` : "Поки немає розпізнаних завдань. Відкрий листи Classroom у Gmail та натисни синхронізацію.";
+  host.innerHTML = list.length ? list.map(item => {
+    const due = item.dueDate || parseDueDate(item.excerpt || "");
+    const overdue = due && due < dateKey(new Date());
+    return `<article class="assignment-card ${overdue ? "assignment-overdue" : ""}"><div class="assignment-card-head"><span>${escapeHtml(item.course || "Google Classroom")}</span><b>${due ? "До " + escapeHtml(due) : "Термін не вказано"}</b></div><h3>${escapeHtml(item.assignmentTitle || item.subject || "Завдання Classroom")}</h3><p>${escapeHtml(item.assignmentDetails || item.excerpt || "")}</p><small>${overdue ? "Термін минув · перевір статус у Classroom" : "Статус здачі не підтверджено · перевір у Classroom"}</small></article>`;
+  }).join("") : '<div class="empty compact"><h3>Поки немає завдань</h3><p>Коли розширення побачить лист із завданням Classroom, воно з’явиться тут.</p></div>';
 }
 function mergeClassroomItems(items) {
   if (!Array.isArray(items)) return;
@@ -108,6 +134,7 @@ function mergeClassroomItems(items) {
   }
   if (added) save();
   const status = $("#syncStatus"); if (status) status.textContent = `Синхронізовано повідомлень Classroom: ${items.length}; додано оцінок: ${added}.`;
+  renderAssignments(); render();
 }
 function requestClassroomSync() {
   const status = $("#syncStatus"); if (status) status.textContent = "Перевіряємо розширення VOID STUDY…";
@@ -215,6 +242,7 @@ $("#calendarNext")?.addEventListener("click", () => { calendarMonth.setMonth(cal
 function render() {
   const subjects = [...new Set(grades.map(g => g.subject))].sort();
   $("#overallAverage").textContent = average(grades);
+  const lateMetric = $("#lateCount"); if (lateMetric) lateMetric.textContent = classroomItems.filter(item => item.dueDate && item.dueDate < dateKey(new Date())).length;
   $("#subjectCount").textContent = subjects.length;
   $("#gradeCount").textContent = grades.length;
   $("#subjectSummary").textContent = subjects.length ? subjects.length + " предметів у списку" : "Предметів поки немає";
@@ -230,6 +258,19 @@ function render() {
     grades.splice(Number(button.dataset.delete), 1); save();
   }));
   renderActivity();
+  renderJournal();
+  const late = classroomItems.filter(item => item.dueDate && item.dueDate < dateKey(new Date())).length;
+  const lateMetric = $("#lateCount"); if (lateMetric) lateMetric.textContent = late;
+}
+function renderJournal() {
+  const host = $("#journalMatrix"); if (!host) return;
+  const subjects = [...new Set(grades.map(g => g.subject))].sort();
+  const dates = [...new Set(grades.map(g => g.date).filter(Boolean))].sort();
+  if (!subjects.length || !dates.length) {
+    host.innerHTML = '<div class="empty compact"><h3>Журнал поки порожній</h3><p>Додай оцінки з датами — предмети та числа з’являться тут.</p></div>';
+    return;
+  }
+  host.innerHTML = '<div class="table-wrap"><table class="journal-table"><thead><tr><th>ПРЕДМЕТ</th>' + dates.map(d => '<th>' + escapeHtml(new Date(d + "T00:00:00").toLocaleDateString("uk-UA",{day:"2-digit",month:"short"})) + '</th>').join("") + '</tr></thead><tbody>' + subjects.map(subject => '<tr><th>' + escapeHtml(subject) + '</th>' + dates.map(date => { const g=grades.find(x=>x.subject===subject && x.date===date); return '<td>' + (g ? '<b class="journal-grade">' + g.score + '/' + g.maxScore + '</b>' : '<span class="journal-blank">—</span>') + '</td>'; }).join("") + '</tr>').join("") + '</tbody></table></div>';
 }
 function escapeHtml(value) {
   return String(value).replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
@@ -288,3 +329,18 @@ renderClassroom();
 renderTasks();
 renderCalendar();
 window.addEventListener("load", () => window.setTimeout(requestClassroomSync, 300));
+
+function setTab(tab) {
+  const titles = {home:["Дом","Твій навчальний прогрес в одному місці."],journal:["Журнал","Оцінки за предметами та датами."],assignments:["Задания","Роботи, знайдені в повідомленнях Classroom."]};
+  document.querySelectorAll("[data-view]").forEach(node => { node.hidden = node.dataset.view !== tab && node.dataset.view !== "hidden"; });
+  document.querySelectorAll("[data-tab]").forEach(node => node.classList.toggle("active", node.dataset.tab === tab));
+  $("#pageTitle").textContent = titles[tab][0]; $("#pageSubtitle").textContent = titles[tab][1];
+  if (tab === "journal") renderJournal();
+  if (tab === "assignments") renderAssignments();
+  history.replaceState(null, "", "#" + tab);
+}
+document.querySelectorAll("[data-tab]").forEach(link => link.addEventListener("click", event => { event.preventDefault(); setTab(link.dataset.tab); }));
+$("#continueButton")?.addEventListener("click", () => { $("#welcomeScreen").hidden = true; $("#appShell").hidden = false; setTab("home"); localStorage.setItem("void-study-welcome-seen","1"); });
+if (localStorage.getItem("void-study-welcome-seen") === "1") { $("#welcomeScreen").hidden = true; $("#appShell").hidden = false; }
+else { $("#appShell").hidden = true; }
+setTab(location.hash.slice(1) in {home:1,journal:1,assignments:1} ? location.hash.slice(1) : "home");
