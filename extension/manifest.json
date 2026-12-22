@@ -1,12 +1,10 @@
 {
   "manifest_version": 3,
   "name": "VOID STUDY",
-  "version": "0.1.0",
-  "description": "Your personal study dashboard.",
+  "version": "0.1.1",
+  "description": "A lightweight personal study dashboard.",
   "action": {
     "default_title": "VOID STUDY",
     "default_popup": "popup.html"
-  },
-  "permissions": ["storage"],
-  "icons": {}
+  }
 }
