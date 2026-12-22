@@ -115,7 +115,18 @@ function requestClassroomSync() {
   window.setTimeout(() => { if (status && status.textContent === "Перевіряємо розширення VOID STUDY…") status.textContent = "Розширення не знайдено. Переконайся, що його ввімкнено та що цьому сайту надано дозвіл у налаштуваннях."; }, 1800);
 }
 window.addEventListener("message", event => {
-  if (event.source !== window || event.origin !== window.location.origin || event.data?.type !== "VOID_STUDY_SYNC_RESPONSE") return;
+  if (event.source !== window || event.origin !== window.location.origin) return;
+  if (event.data?.type === "VOID_STUDY_BRIDGE_READY") {
+    const status = $("#syncStatus");
+    if (status) status.textContent = "Розширення VOID STUDY підключено. Отримуємо збережені повідомлення…";
+    return;
+  }
+  if (event.data?.type === "VOID_STUDY_SYNC_ERROR") {
+    const status = $("#syncStatus");
+    if (status) status.textContent = "Розширення знайдено, але не вдалося прочитати його локальне сховище. Перезавантаж розширення в Chrome.";
+    return;
+  }
+  if (event.data?.type !== "VOID_STUDY_SYNC_RESPONSE" && event.data?.type !== "VOID_STUDY_SYNC_UPDATE") return;
   mergeClassroomItems(event.data.messages);
 });
 $("#syncClassroomButton")?.addEventListener("click", requestClassroomSync);
