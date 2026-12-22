@@ -1,3 +1,8 @@
-document.getElementById("openDashboard").addEventListener("click", () => {
-  alert("The VOID STUDY website will open here after the Render deployment is configured.");
+// Intentionally no background work, network requests, or data collection.
+// The extension stays idle until the user opens its popup.
+const status = document.getElementById("extensionStatus");
+const button = document.getElementById("openDashboard");
+
+button.addEventListener("click", () => {
+  status.textContent = "Dashboard connection is not configured yet.";
 });
