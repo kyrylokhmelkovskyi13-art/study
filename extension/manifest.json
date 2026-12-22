@@ -1,23 +1,17 @@
 {
   "manifest_version": 3,
   "name": "VOID STUDY",
-  "version": "0.2.0",
-  "description": "A lightweight, read-only Google Classroom grade exporter.",
-  "permissions": [
-    "identity"
-  ],
-  "oauth2": {
-    "client_id": "REPLACE_WITH_GOOGLE_OAUTH_CLIENT_ID",
-    "scopes": [
-      "https://www.googleapis.com/auth/classroom.courses.readonly",
-      "https://www.googleapis.com/auth/classroom.coursework.me.readonly"
-    ]
-  },
+  "version": "0.3.0",
+  "description": "A local-first study dashboard with optional Gmail Classroom message capture.",
+  "permissions": ["storage"],
   "action": {
     "default_title": "VOID STUDY",
     "default_popup": "popup.html"
   },
-  "host_permissions": [
-    "https://classroom.googleapis.com/*"
-  ]
+  "host_permissions": ["https://mail.google.com/*"],
+  "content_scripts": [{
+    "matches": ["https://mail.google.com/*"],
+    "js": ["gmail-reader.js"],
+    "run_at": "document_idle"
+  }]
 }
