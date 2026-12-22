@@ -12,7 +12,11 @@ A personal study dashboard with a Chrome extension and a hosted website.
 This is the initial safe scaffold. The dashboard currently uses clearly marked demo data.
 Google Classroom integration is **not connected yet**. It requires an approved Google Cloud OAuth client, supported Classroom API scopes, and (for a school-managed account) any administrator approval Google requires.
 
-## Privacy and deployment
+## Local data and Render
+- The current gradebook saves grades in this browser's local storage. A Render restart or sleep does not erase that browser storage because the grades are not stored on Render.
+- Clearing browser site data, using a different browser/profile/device, or losing the browser profile can remove local grades. Use **Export backup** regularly and keep the JSON file somewhere safe.
+- A Render Static Site serves files and does not run a sleeping application process. A free Render Web Service is a different product and may spin down after inactivity; the current local gradebook does not depend on it.
+- The gradebook stores each result as earned points / maximum points (for example, 12/12 or 8/10) and converts each item to a 12-point scale when calculating its simple average.
 - Never commit Google client secrets, access tokens, refresh tokens, real grades, student names, or school account identifiers.
 - The repository is currently public, so it must contain source code only.
 - A Chrome extension ID is not authentication. Before syncing personal data, the server must require a short-lived enrollment code and a revocable device credential, and validate every request.
