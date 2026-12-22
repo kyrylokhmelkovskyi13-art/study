@@ -1,111 +1,111 @@
 <!doctype html>
-<html lang="en">
+<html lang="uk">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0d0e12">
-  <title>VOID STUDY — Dashboard</title>
+  <title>VOID STUDY — Панель керування</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <aside class="sidebar">
     <a class="brand" href="#" aria-label="VOID STUDY home"><b>V</b><span>VOID <i>STUDY</i></span></a>
     <div class="nav-group">
-      <p class="nav-label">GENERAL</p>
+      <p class="nav-label">ЗАГАЛЬНЕ</p>
       <nav>
-        <a class="active" href="#"> <span class="nav-icon">⌂</span>Dashboard</a>
-        <a href="#analytics"><span class="nav-icon">▦</span>Monitoring</a>
-        <a href="#classroom"><span class="nav-icon">▤</span>Classroom</a>
-        <a href="#messages"><span class="nav-icon">✉</span>Messages</a>
+        <a class="active" href="#"> <span class="nav-icon">⌂</span>Панель керування</a>
+        <a href="#analytics"><span class="nav-icon">▦</span>Статистика</a>
+        <a href="#classroom"><span class="nav-icon">▤</span>Класна кімната</a>
+        <a href="#messages"><span class="nav-icon">✉</span>Повідомлення</a>
       </nav>
     </div>
     <div class="nav-group">
-      <p class="nav-label">MORE</p>
+      <p class="nav-label">ІНШЕ</p>
       <nav>
-        <a href="#tasks"><span class="nav-icon">✓</span>List Todo</a>
-        <a href="#analytics"><span class="nav-icon">✧</span>Study Insights</a>
+        <a href="#tasks"><span class="nav-icon">✓</span>Список завдань</a>
+        <a href="#analytics"><span class="nav-icon">✧</span>Навчальна аналітика</a>
       </nav>
     </div>
     <div class="nav-group course-nav">
-      <p class="nav-label">COURSE STUDY</p>
-      <a href="#subjects" class="course-link"><span class="course-dot violet"></span>My subjects</a>
-      <a href="#grades" class="course-link"><span class="course-dot blue"></span>Gradebook</a>
-      <a href="#classroom" class="course-link"><span class="course-dot pink"></span>Classroom feed</a>
-      <a href="#subjects" class="show-more">Show all subjects ↗</a>
+      <p class="nav-label">НАВЧАННЯ</p>
+      <a href="#subjects" class="course-link"><span class="course-dot violet"></span>Мої предмети</a>
+      <a href="#grades" class="course-link"><span class="course-dot blue"></span>Журнал оцінок</a>
+      <a href="#classroom" class="course-link"><span class="course-dot pink"></span>Класна кімната feed</a>
+      <a href="#subjects" class="show-more">Усі предмети ↗</a>
     </div>
     <div class="sidebar-bottom">
-      <div class="upgrade-card"><span class="upgrade-spark">✦</span><strong>Your study space</strong><small>All your progress in one place.</small><a href="#settings">Explore settings ↗</a></div>
-      <div class="profile"><div class="avatar">V</div><div><strong>VOID STUDY</strong><small>Personal workspace</small></div><span class="profile-dots">•••</span></div>
+      <div class="upgrade-card"><span class="upgrade-spark">✦</span><strong>Твій навчальний простір</strong><small>Увесь твій прогрес в одному місці.</small><a href="#settings">Налаштування ↗</a></div>
+      <div class="profile"><div class="avatar">V</div><div><strong>VOID STUDY</strong><small>Особистий простір</small></div><span class="profile-dots">•••</span></div>
     </div>
   </aside>
 
   <main class="content">
     <header class="top">
-      <div><p class="eyebrow">MONDAY, YOUR STUDY SPACE</p><h1>Dashboard</h1><p class="muted">A clear view of your learning progress.</p></div>
-      <div class="top-actions"><span class="connection"><i></i>LOCAL MODE</span><button id="syncClassroomButton" class="primary-button" type="button"><span>↻</span> Sync Classroom</button></div>
+      <div><p class="eyebrow">ТВІЙ НАВЧАЛЬНИЙ ПРОСТІР</p><h1>Панель керування</h1><p class="muted">Усе найважливіше про твій навчальний прогрес.</p></div>
+      <div class="top-actions"><span class="connection"><i></i>ЛОКАЛЬНИЙ РЕЖИМ</span><button id="syncКласна кімнатаButton" class="primary-button" type="button"><span>↻</span> Sync Класна кімната</button></div>
     </header>
 
     <div class="dashboard-grid">
       <div class="main-column">
         <section class="panel engagement" id="analytics">
-          <div class="panel-heading"><div><p class="eyebrow">YOUR CONSISTENCY</p><h2>Weekly Engagement</h2></div><span class="subtle-tag">LAST 7 WEEKS</span></div>
-          <div class="heatmap-wrap"><div class="day-labels"><span>Mon</span><span>Wed</span><span>Fri</span><span>Sun</span></div><div id="activityGrid" class="heatmap" aria-label="Study activity over the last seven weeks"></div></div>
-          <div class="heatmap-footer"><span id="activitySummary">Your study activity will appear here as you add grades.</span><div class="legend"><span>Less</span><i class="level-0"></i><i class="level-1"></i><i class="level-2"></i><i class="level-3"></i><i class="level-4"></i><span>More</span></div></div>
+          <div class="panel-heading"><div><p class="eyebrow">ТВОЯ РЕГУЛЯРНІСТЬ</p><h2>Активність за тиждень</h2></div><span class="subtle-tag">ОСТАННІ 7 ТИЖНІВ</span></div>
+          <div class="heatmap-wrap"><div class="day-labels"><span>Пн</span><span>Ср</span><span>Пт</span><span>Нд</span></div><div id="activityGrid" class="heatmap" aria-label="Study activity over the last seven weeks"></div></div>
+          <div class="heatmap-footer"><span id="activityНдmmary">Your study activity will appear here as you add grades.</span><div class="legend"><span>Less</span><i class="level-0"></i><i class="level-1"></i><i class="level-2"></i><i class="level-3"></i><i class="level-4"></i><span>Пнre</span></div></div>
         </section>
 
-        <section class="metrics" aria-label="Study statistics">
-          <article class="metric-card metric-featured"><div class="metric-top"><span>Overall average</span><span class="metric-icon">◈</span></div><strong id="overallAverage">—</strong><small>Based on saved grades</small><div class="metric-spark"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></article>
-          <article class="metric-card"><div class="metric-top"><span>Subjects</span><span class="metric-icon blue-icon">▦</span></div><strong id="subjectCount">0</strong><small id="subjectSummary">No subjects yet</small><div class="metric-bottom-line"></div></article>
-          <article class="metric-card"><div class="metric-top"><span>Graded work</span><span class="metric-icon pink-icon">✧</span></div><strong id="gradeCount">0</strong><small>Saved assignments and tests</small><div class="metric-bottom-line pink-line"></div></article>
-          <article class="metric-card"><div class="metric-top"><span>Classroom messages</span><span class="metric-icon green-icon">✉</span></div><strong id="classroomCount">0</strong><small>Synced in this browser</small><div class="metric-bottom-line green-line"></div></article>
+        <section class="metrics" aria-label="Навчальна статистика">
+          <article class="metric-card metric-featured"><div class="metric-top"><span>Середній бал</span><span class="metric-icon">◈</span></div><strong id="overallAverage">—</strong><small>На основі збережених оцінок</small><div class="metric-spark"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></article>
+          <article class="metric-card"><div class="metric-top"><span>Предмети</span><span class="metric-icon blue-icon">▦</span></div><strong id="subjectCount">0</strong><small id="subjectНдmmary">Предметів поки немає</small><div class="metric-bottom-line"></div></article>
+          <article class="metric-card"><div class="metric-top"><span>Оцінені роботи</span><span class="metric-icon pink-icon">✧</span></div><strong id="gradeCount">0</strong><small>Збережені завдання та контрольні</small><div class="metric-bottom-line pink-line"></div></article>
+          <article class="metric-card"><div class="metric-top"><span>Класна кімната messages</span><span class="metric-icon green-icon">✉</span></div><strong id="classroomCount">0</strong><small>Синхронізовано в цьому браузері</small><div class="metric-bottom-line green-line"></div></article>
         </section>
 
         <section id="subjects" class="section">
-          <div class="section-heading"><div><p class="eyebrow">YOUR LEARNING</p><h2>My subjects</h2></div><a href="#grades" class="text-link">Open gradebook ↗</a></div>
+          <div class="section-heading"><div><p class="eyebrow">ТВОЄ НАВЧАННЯ</p><h2>Мої предмети</h2></div><a href="#grades" class="text-link">Відкрити журнал ↗</a></div>
           <div id="subjectList" class="subject-grid"></div>
         </section>
 
         <section id="classroom" class="section">
-          <div class="section-heading"><div><p class="eyebrow">GMAIL CONNECTION</p><h2>Classroom inbox</h2></div><span class="subtle-tag">LOCAL SYNC</span></div>
-          <p id="syncStatus" class="privacy-note">Connect using the VOID STUDY Chrome extension in this same browser profile.</p>
+          <div class="section-heading"><div><p class="eyebrow">ПІДКЛЮЧЕННЯ GMAIL</p><h2>Класна кімната inbox</h2></div><span class="subtle-tag">ЛОКАЛЬНА СИНХРОНІЗАЦІЯ</span></div>
+          <p id="syncStatus" class="privacy-note">Підключи розширення VOID STUDY у цьому самому профілі браузера.</p>
           <div id="classroomItems" class="classroom-list"></div>
         </section>
 
         <section id="grades" class="section">
-          <div class="section-heading"><div><p class="eyebrow">KEEP TRACK</p><h2>Gradebook</h2></div></div>
+          <div class="section-heading"><div><p class="eyebrow">ТРИМАЙ УСЕ ПІД КОНТРОЛЕМ</p><h2>Журнал оцінок</h2></div></div>
           <form id="gradeForm" class="grade-form">
-            <input id="subjectInput" placeholder="Subject" maxlength="70" required>
-            <input id="titleInput" placeholder="Assignment / test" maxlength="100" required>
-            <input id="scoreInput" type="number" min="0" step="0.01" placeholder="Earned points" required>
-            <input id="maxScoreInput" type="number" min="0.01" step="0.01" value="12" placeholder="Maximum points" required>
-            <input id="dateInput" type="date" aria-label="Grade date">
-            <button type="submit" class="primary-button">+ Add grade</button>
+            <input id="subjectInput" placeholder="Предмет" maxlength="70" required>
+            <input id="titleInput" placeholder="Завдання / контрольна" maxlength="100" required>
+            <input id="scoreInput" type="number" min="0" step="0.01" placeholder="Набрані бали" required>
+            <input id="maxScoreInput" type="number" min="0.01" step="0.01" value="12" placeholder="Максимум балів" required>
+            <input id="dateInput" type="date" aria-label="Дата оцінки">
+            <button type="submit" class="primary-button">+ Додати оцінку</button>
           </form>
-          <div class="grade-tools"><button id="exportButton" type="button">Export backup</button><button id="importButton" type="button">Import backup</button><button id="clearButton" type="button">Clear local data</button><input id="importFile" type="file" accept="application/json,.json" hidden></div>
-          <div class="table-wrap"><table><thead><tr><th>SUBJECT</th><th>WORK</th><th>SCORE</th><th>DATE</th><th></th></tr></thead><tbody id="gradeRows"></tbody></table></div>
-          <p class="privacy-note">Grades stay in this browser's local storage. They are not uploaded to GitHub or Render. Export a backup to keep a copy.</p>
+          <div class="grade-tools"><button id="exportButton" type="button">Експортувати копію</button><button id="importButton" type="button">Імпортувати копію</button><button id="clearButton" type="button">Очистити локальні дані</button><input id="importFile" type="file" accept="application/json,.json" hidden></div>
+          <div class="table-wrap"><table><thead><tr><th>ПРЕДМЕТ</th><th>РОБОТА</th><th>БАЛИ</th><th>ДАТА</th><th></th></tr></thead><tbody id="gradeRows"></tbody></table></div>
+          <p class="privacy-note">Оцінки зберігаються локально в цьому браузері. Вони не надсилаються на GitHub або Render. Експортуй резервну копію, щоб зберегти їх.</p>
         </section>
       </div>
 
       <aside class="right-column">
         <section class="panel calendar-panel">
-          <div class="calendar-head"><div><p class="eyebrow">YOUR PLANNER</p><h2 id="calendarTitle">Calendar</h2></div><div class="calendar-arrows"><button id="calendarPrev" type="button" aria-label="Previous month">‹</button><button id="calendarNext" type="button" aria-label="Next month">›</button></div></div>
-          <div class="calendar-weekdays"><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span><span>Su</span></div>
+          <div class="calendar-head"><div><p class="eyebrow">ТВІЙ ПЛАНЕР</p><h2 id="calendarTitle">Календар</h2></div><div class="calendar-arrows"><button id="calendarPrev" type="button" aria-label="Попередній місяць">‹</button><button id="calendarNext" type="button" aria-label="Наступний місяць">›</button></div></div>
+          <div class="calendar-weekdays"><span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Нд</span></div>
           <div id="calendarGrid" class="calendar-grid"></div>
-          <div class="calendar-selected"><span class="selected-dot"></span><span id="selectedDateLabel">Today</span><span class="today-label">TODAY</span></div>
+          <div class="calendar-selected"><span class="selected-dot"></span><span id="selectedDateLabel">Сьогодні</span><span class="today-label">СЬОГОДНІ</span></div>
         </section>
 
         <section class="panel tasks-panel" id="tasks">
-          <div class="panel-heading"><div><p class="eyebrow">STAY ON TRACK</p><h2>Upcoming activity</h2></div><span class="task-count">—</span></div>
-          <div class="task-empty"><div class="task-empty-icon">✦</div><strong>No upcoming tasks</strong><p>When you add a planner, your deadlines and study sessions will show up here.</p></div>
-          <a class="create-activity" href="#grades">+ Add a grade</a>
+          <div class="panel-heading"><div><p class="eyebrow">НЕ ВТРАЧАЙ РИТМ</p><h2>Найближчі події</h2></div><span class="task-count">—</span></div>
+          <div class="task-empty"><div class="task-empty-icon">✦</div><strong>Немає запланованих завдань</strong><p>Тут відображатимуться дедлайни та навчальні сесії, коли з’явиться планувальник.</p></div>
+          <a class="create-activity" href="#grades">+ Додати оцінку</a>
         </section>
 
-        <section class="brand-panel" id="settings"><div class="brand-mark">V</div><div><strong>VOID STUDY</strong><small>PERSONAL LEARNING SPACE</small></div><span class="brand-glow"></span></section>
-        <section class="panel privacy-panel" id="messages"><span class="privacy-icon">⌁</span><div><strong>Your data stays local</strong><p>This dashboard stores grades in this browser. Gmail sync uses the installed extension.</p></div></section>
+        <section class="brand-panel" id="settings"><div class="brand-mark">V</div><div><strong>VOID STUDY</strong><small>ОСОБИСТИЙ НАВЧАЛЬНИЙ ПРОСТІР</small></div><span class="brand-glow"></span></section>
+        <section class="panel privacy-panel" id="messages"><span class="privacy-icon">⌁</span><div><strong>Твої дані залишаються локально</strong><p>Чтis dashboard stores grades in this browser. Gmail sync uses the installed extension.</p></div></section>
       </aside>
     </div>
-    <footer>VOID STUDY <span>·</span> Personal study space <span>·</span> Local data only</footer>
+    <footer>VOID STUDY <span>·</span> Особистий навчальний простір <span>·</span> Лише локальні дані</footer>
   </main>
   <script src="app.js"></script>
 </body>
