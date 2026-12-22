@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "VOID STUDY",
-  "version": "0.5.2",
+  "version": "0.5.3",
   "description": "Навчальна панель із локальним збереженням даних та збором повідомлень Google Classroom.",
   "permissions": [
     "storage"
