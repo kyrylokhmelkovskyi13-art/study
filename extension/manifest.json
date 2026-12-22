@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "VOID STUDY",
-  "version": "0.4.0",
-  "description": "A local-first study dashboard with optional Gmail Classroom message capture.",
+  "version": "0.5.0",
+  "description": "Навчальна панель із локальним збереженням даних та збором повідомлень Google Classroom.",
   "permissions": [
     "storage"
   ],
