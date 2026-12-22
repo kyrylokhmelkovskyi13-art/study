@@ -97,8 +97,13 @@
 
         <section class="panel tasks-panel" id="tasks">
           <div class="panel-heading"><div><p class="eyebrow">НЕ ВТРАЧАЙ РИТМ</p><h2>Найближчі події</h2></div><span class="task-count">—</span></div>
-          <div class="task-empty"><div class="task-empty-icon">✦</div><strong>Немає запланованих завдань</strong><p>Тут відображатимуться дедлайни та навчальні сесії, коли з’явиться планувальник.</p></div>
-          <a class="create-activity" href="#grades">+ Додати оцінку</a>
+          <form id="taskForm" class="task-form">
+            <input id="taskTitle" maxlength="100" placeholder="Назва завдання" required>
+            <input id="taskSubject" maxlength="70" placeholder="Предмет (необов’язково)">
+            <div class="task-form-row"><input id="taskDate" type="date" required><input id="taskTime" type="time" aria-label="Час"></div>
+            <button class="create-activity" type="submit">+ Створити завдання</button>
+          </form>
+          <div id="taskList" class="task-list"></div>
         </section>
 
         <section class="brand-panel" id="settings"><div class="brand-mark">V</div><div><strong>VOID STUDY</strong><small>ОСОБИСТИЙ НАВЧАЛЬНИЙ ПРОСТІР</small></div><span class="brand-glow"></span></section>
