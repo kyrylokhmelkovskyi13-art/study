@@ -122,7 +122,21 @@
       /\/c\/[^/]+/.test(a.getAttribute("href") || "") &&
       clean(a.innerText).length > 1
     );
-    const course = clean(courseLink?.innerText || "Google Classroom").slice(0, 150);
+    // Resolve the subject from the teacher name visible on the assignment page.
+    // Keep this lookup separate from grade extraction to avoid changing the reader.
+    const teacherSubjects = [
+      { names: ["Тетяна Бачурська", "Тетяна Бачурська"], subject: "ІБЖД" },
+      { names: ["Аліна Біла", "Біла Аліна"], subject: "Географія" }
+    ];
+    const normalizedRaw = raw.toLocaleLowerCase("uk-UA").replace(/і/g, "і");
+    const matchedTeacher = teacherSubjects.find(entry =>
+      entry.names.some(name => normalizedRaw.includes(name.toLocaleLowerCase("uk-UA")))
+    );
+    const courseLinkText = clean(courseLink?.innerText || "");
+    const genericCourse = /^(assignment|завдання|задание|classroom|google classroom)$/i.test(courseLinkText);
+    const course = (matchedTeacher?.subject ||
+      (!genericCourse && courseLinkText) ||
+      "Google Classroom").slice(0, 150);
     
     const assignmentUrl = location.href.split("#")[0].split("?")[0];
     const id = "classroom-todo:" + assignmentUrl;
