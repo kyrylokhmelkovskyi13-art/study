@@ -131,15 +131,19 @@
       { names: ["Смішко Ольга Іванівна", "Ольга Іванівна Смішко"], subject: "Алгебра і геометрія" },
       { names: ["Білокриницька Дар'я Сергіївна", "Дар'я Сергіївна Білокриницька"], subject: "Німецька мова" },
       { names: ["Тетяна Курпиш", "Курпиш Тетяна"], subject: "Історія" },
-      { names: ["Ольга Міц", "Міц Ольга"], subject: "Біологія" }
+      { names: ["Ольга Міц", "Міц Ольга"], subject: "Біологія" },
+      { names: ["Лобас Віталій Володимирович", "Віталій Володимирович Лобас"], subjects: ["Фізика", "Інформатика"] }
     ];
     const normalizedRaw = raw.toLocaleLowerCase("uk-UA").replace(/і/g, "і");
     const matchedTeacher = teacherSubjects.find(entry =>
       entry.names.some(name => normalizedRaw.includes(name.toLocaleLowerCase("uk-UA")))
     );
+    const teacherSubject = matchedTeacher?.subjects
+      ? matchedTeacher.subjects.find(subject => normalizedRaw.includes(subject.toLocaleLowerCase("uk-UA")))
+      : matchedTeacher?.subject;
     const courseLinkText = clean(courseLink?.innerText || "");
     const genericCourse = /^(assignment|завдання|задание|classroom|google classroom)$/i.test(courseLinkText);
-    const course = (matchedTeacher?.subject ||
+    const course = (teacherSubject ||
       (!genericCourse && courseLinkText) ||
       "Google Classroom").slice(0, 150);
     
