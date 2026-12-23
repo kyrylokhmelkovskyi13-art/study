@@ -126,7 +126,8 @@
     // Keep this lookup separate from grade extraction to avoid changing the reader.
     const teacherSubjects = [
       { names: ["Тетяна Бачурська", "Тетяна Бачурська"], subject: "ІБЖД" },
-      { names: ["Аліна Біла", "Біла Аліна"], subject: "Географія" }
+      { names: ["Аліна Біла", "Біла Аліна"], subject: "Географія" },
+      { names: ["Полянських Алла Павлівна", "Алла Павлівна Полянських"], subject: "Хімія" }
     ];
     const normalizedRaw = raw.toLocaleLowerCase("uk-UA").replace(/і/g, "і");
     const matchedTeacher = teacherSubjects.find(entry =>
