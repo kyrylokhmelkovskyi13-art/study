@@ -127,7 +127,8 @@
     const teacherSubjects = [
       { names: ["Тетяна Бачурська", "Тетяна Бачурська"], subject: "ІБЖД" },
       { names: ["Аліна Біла", "Біла Аліна"], subject: "Географія" },
-      { names: ["Полянських Алла Павлівна", "Алла Павлівна Полянських"], subject: "Хімія" }
+      { names: ["Полянських Алла Павлівна", "Алла Павлівна Полянських"], subject: "Хімія" },
+      { names: ["Смішко Ольга Іванівна", "Ольга Іванівна Смішко"], subject: "Алгебра і геометрія" }
     ];
     const normalizedRaw = raw.toLocaleLowerCase("uk-UA").replace(/і/g, "і");
     const matchedTeacher = teacherSubjects.find(entry =>
