@@ -118,25 +118,11 @@
     const title = (heading || clean(document.title).replace(/\s*-\s*Google Classroom.*$/i, "")).slice(0, 220);
     if (title.length < 2) return;
 
-    const courseLink = [...document.querySelectorAll('a[href]')].find(a => {
-      const label = clean(a.innerText);
-      return /\/c\/[^/]+/.test(a.getAttribute("href") || "") &&
-        label.length > 1 &&
-        !/^(assignment|завдання|задание|classroom|google classroom)$/i.test(label);
-    });
-    // Classroom often puts the actual class/subject and teacher together in
-    // the visible assignment details, while its breadcrumb link just says
-    // "assignment". Prefer that visible course line when available.
-    const lines = raw.split(/\n+/).map(clean).filter(Boolean);
-    const teacherLine = lines.find(line => /(?:вчитель|учитель|teacher)\s*:/i.test(line));
-    let course = clean(teacherLine || courseLink?.innerText || "Google Classroom");
-    course = course
-      .replace(/\s*(?:вчитель|учитель|teacher)\s*:.*/i, "")
-      .replace(/^клас\s+/i, "")
-      .replace(/\s+\d+(?:[.,]\d+)?\s*(?:балів|бали|бал|points?).*$/i, "")
-      .trim();
-    if (!course || /^(assignment|завдання|задание)$/i.test(course)) course = "Google Classroom";
-    course = course.slice(0, 150);
+    const courseLink = [...document.querySelectorAll('a[href]')].find(a =>
+      /\/c\/[^/]+/.test(a.getAttribute("href") || "") &&
+      clean(a.innerText).length > 1
+    );
+    const course = clean(courseLink?.innerText || "Google Classroom").slice(0, 150);
     
     const assignmentUrl = location.href.split("#")[0].split("?")[0];
     const id = "classroom-todo:" + assignmentUrl;
