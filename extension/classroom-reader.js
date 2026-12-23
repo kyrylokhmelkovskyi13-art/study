@@ -133,7 +133,8 @@
       { names: ["Тетяна Курпиш", "Курпиш Тетяна"], subject: "Історія" },
       { names: ["Ольга Міц", "Міц Ольга"], subject: "Біологія" },
       { names: ["Лобас Віталій Володимирович", "Віталій Володимирович Лобас"], subjects: ["Фізика", "Інформатика"] },
-      { names: ["Ольга Кашуба", "Кашуба Ольга"], subject: "Українська мова" }
+      { names: ["Ольга Кашуба", "Кашуба Ольга"], subject: "Українська мова" },
+      { names: ["Ганна Шевченко", "Шевченко Ганна"], subject: "Англійська мова" }
     ];
     const normalizedRaw = raw.toLocaleLowerCase("uk-UA").replace(/і/g, "і");
     const matchedTeacher = teacherSubjects.find(entry =>
