@@ -103,7 +103,7 @@ function renderAssignments() {
   const host = $("#assignmentList");
   const missedHost = $("#missedAssignmentList");
   if (!host) return;
-  const items = classroomItems.filter(item => item.assignmentTitle || item.assignmentDetails || /на завтра|до \\d{1,2}\\s*(?:груд|січ|лют|бер|квіт|трав|черв|лип|серп|вер|жовт|лист)/i.test(item.excerpt || ""));
+  const items = classroomItems.filter(item => item.assignmentTitle || item.assignmentDetails || /на завтра|до \d{1,2}\s*(?:груд|січ|лют|бер|квіт|трав|черв|лип|серп|вер|жовт|лист)/i.test(item.excerpt || ""));
   const unique = new Map();
   for (const item of items) {
     const key = item.id || [item.course || "", item.assignmentTitle || item.subject || "", item.dueDate || ""].join("|");
@@ -114,23 +114,27 @@ function renderAssignments() {
   const pending = list.filter(item => item.missed !== true);
   const status = $("#assignmentStatus");
   if (status) status.textContent = pending.length
-    ? `Знайдено звичайних завдань: ${pending.length}. Нагадування з пошти не підтверджує, чи роботу вже здано.`
+    ? \`Знайдено звичайних завдань: \${pending.length}. Нагадування з пошти не підтверджує, чи роботу вже здано.\`
     : "Поки немає звичайних невиконаних завдань із повідомлень Classroom.";
+  const linkFor = item => /^https:\/\/classroom\.google\.com\//i.test(item.classroomUrl || "")
+    ? \`<a class="assignment-open-link" href="\${escapeHtml(item.classroomUrl)}" target="_blank" rel="noopener noreferrer">Відкрити завдання ↗</a>\`
+    : "";
   const card = item => {
     const due = item.dueDate || parseDueDate(item.excerpt || "");
     const overdue = due && due < dateKey(new Date());
-    const link = /^https:\/\/classroom\.google\.com\//i.test(item.classroomUrl || "")
-      ? `<a class="assignment-open-link" href="${escapeHtml(item.classroomUrl)}" target="_blank" rel="noopener noreferrer">Відкрити завдання ↗</a>`
-      : "";
-    return `<article class="assignment-card ${overdue ? "assignment-overdue" : ""}"><div class="assignment-card-head"><span>${escapeHtml(item.course || "Google Classroom")}</span><b>${due ? "До " + escapeHtml(due) : "Термін не вказано"}</b></div><h3>${escapeHtml(item.assignmentTitle || item.subject || "Завдання Classroom")}</h3><p>${escapeHtml(item.assignmentDetails || item.excerpt || "")}</p><small>${overdue ? "Термін минув · перевір статус у Classroom" : "Статус здачі не підтверджено · перевір у Classroom"}</small>${link}</article>`;
+    return \`<article class="assignment-card \${overdue ? "assignment-overdue" : ""}"><div class="assignment-card-head"><span>\${escapeHtml(item.course || "Google Classroom")}</span><b>\${due ? "До " + escapeHtml(due) : "Термін не вказано"}</b></div><h3>\${escapeHtml(item.assignmentTitle || item.subject || "Завдання Classroom")}</h3><p>\${escapeHtml(item.assignmentDetails || item.excerpt || "")}</p><small>\${overdue ? "Термін минув · перевір статус у Classroom" : "Статус здачі не підтверджено · перевір у Classroom"}</small>\${linkFor(item)}</article>\`;
   };
   host.innerHTML = pending.length ? pending.map(card).join("") : '<div class="empty compact"><h3>Поки немає звичайних невиконаних завдань</h3><p>Вони з’являться після синхронізації Classroom.</p></div>';
-  if (missedHost) missedHost.innerHTML = missed.length ? missed.map(item => {
-    const link = /^https:\/\/classroom\.google\.com\//i.test(item.classroomUrl || "")
-      ? `<a class="assignment-open-link" href="${escapeHtml(item.classroomUrl)}" target="_blank" rel="noopener noreferrer">Відкрити завдання ↗</a>`
-      : "";
-    return `<article class="assignment-card assignment-missed"><div class="assignment-card-head"><span>${escapeHtml(item.course || "Google Classroom")}</span><b>ПОЗНАЧЕНО ТОБОЮ</b></div><h3>${escapeHtml(item.assignmentTitle || item.subject || "Завдання Classroom")}</h3><p>${escapeHtml(item.assignmentDetails || item.excerpt || "Позначено вручну як невиконане")}</p><small>Твоє особисте позначення · не змінює статус у Classroom</small>${link}</article>`;
-  }).join("") : '<div class="empty compact"><h3>Тут поки порожньо</h3><p>Натисни «Позначити поточне завдання як пропущене» у розширенні — воно з’явиться тут.</p></div>';
+  if (missedHost) {
+    missedHost.innerHTML = missed.length ? missed.map(item => \`<article class="assignment-card assignment-missed"><div class="assignment-card-head"><span>\${escapeHtml(item.course || "Google Classroom")}</span><button type="button" class="missed-delete-button" data-missed-delete="\${escapeHtml(item.id)}">Видалити</button></div><h3>\${escapeHtml(item.assignmentTitle || item.subject || "Завдання Classroom")}</h3><p>\${escapeHtml(item.assignmentDetails || item.excerpt || "Позначено вручну як невиконане")}</p><small>Твоє особисте позначення · не змінює статус у Classroom</small>\${linkFor(item)}</article>\`).join("") : '<div class="empty compact"><h3>Тут поки порожньо</h3><p>Натисни «Позначити поточне завдання як пропущене» у розширенні — воно з’явиться тут.</p></div>';
+    missedHost.querySelectorAll("[data-missed-delete]").forEach(button => button.addEventListener("click", () => {
+      const id = button.dataset.missedDelete;
+      if (!id || !confirm("Видалити це завдання зі списку позначених?")) return;
+      classroomItems = classroomItems.filter(item => item.id !== id);
+      saveClassroomItems();
+      window.postMessage({ type: "VOID_STUDY_DELETE_ITEM", itemId: id }, window.location.origin);
+    }));
+  }
   const count = $("#missedAssignmentCount");
   if (count) count.textContent = String(missed.length);
 }
