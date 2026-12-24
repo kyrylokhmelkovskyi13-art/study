@@ -4,7 +4,8 @@
   "version": "0.6.1",
   "description": "Збір доступних завдань і оцінок Google Classroom та повідомлень Gmail.",
   "permissions": [
-    "storage"
+    "storage",
+    "activeTab"
   ],
   "action": {
     "default_title": "VOID STUDY",
