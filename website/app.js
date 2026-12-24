@@ -119,14 +119,14 @@ function renderAssignments() {
   const card = item => {
     const due = item.dueDate || parseDueDate(item.excerpt || "");
     const overdue = due && due < dateKey(new Date());
-    const link = /^https:\\/\\/classroom\\.google\\.com\\//i.test(item.classroomUrl || "")
+    const link = /^https:\/\/classroom\.google\.com\//i.test(item.classroomUrl || "")
       ? `<a class="assignment-open-link" href="${escapeHtml(item.classroomUrl)}" target="_blank" rel="noopener noreferrer">Відкрити завдання ↗</a>`
       : "";
     return `<article class="assignment-card ${overdue ? "assignment-overdue" : ""}"><div class="assignment-card-head"><span>${escapeHtml(item.course || "Google Classroom")}</span><b>${due ? "До " + escapeHtml(due) : "Термін не вказано"}</b></div><h3>${escapeHtml(item.assignmentTitle || item.subject || "Завдання Classroom")}</h3><p>${escapeHtml(item.assignmentDetails || item.excerpt || "")}</p><small>${overdue ? "Термін минув · перевір статус у Classroom" : "Статус здачі не підтверджено · перевір у Classroom"}</small>${link}</article>`;
   };
   host.innerHTML = pending.length ? pending.map(card).join("") : '<div class="empty compact"><h3>Поки немає звичайних невиконаних завдань</h3><p>Вони з’являться після синхронізації Classroom.</p></div>';
   if (missedHost) missedHost.innerHTML = missed.length ? missed.map(item => {
-    const link = /^https:\\/\\/classroom\\.google\\.com\\//i.test(item.classroomUrl || "")
+    const link = /^https:\/\/classroom\.google\.com\//i.test(item.classroomUrl || "")
       ? `<a class="assignment-open-link" href="${escapeHtml(item.classroomUrl)}" target="_blank" rel="noopener noreferrer">Відкрити завдання ↗</a>`
       : "";
     return `<article class="assignment-card assignment-missed"><div class="assignment-card-head"><span>${escapeHtml(item.course || "Google Classroom")}</span><b>ПОЗНАЧЕНО ТОБОЮ</b></div><h3>${escapeHtml(item.assignmentTitle || item.subject || "Завдання Classroom")}</h3><p>${escapeHtml(item.assignmentDetails || item.excerpt || "Позначено вручну як невиконане")}</p><small>Твоє особисте позначення · не змінює статус у Classroom</small>${link}</article>`;
