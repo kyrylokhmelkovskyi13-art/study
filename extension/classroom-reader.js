@@ -107,6 +107,45 @@
     const text = clean(raw);
     if (text.length < 20) return;
 
+    // Add a manual "missed" control to the currently opened assignment.
+    if (!document.getElementById("void-study-missed-button")) {
+      const button = document.createElement("button");
+      button.id = "void-study-missed-button";
+      button.type = "button";
+      button.textContent = "Позначити як пропущене";
+      button.style.cssText = "position:fixed;right:24px;bottom:24px;z-index:2147483647;padding:12px 18px;border:0;border-radius:12px;background:#252a38;color:#fff;font:600 14px Arial;box-shadow:0 4px 18px #0005;cursor:pointer";
+      button.addEventListener("click", async () => {
+        const headingText = clean(document.querySelector('h1,[role="heading"][aria-level="1"],h2')?.innerText || document.title.replace(/\\s*-\\s*Google Classroom.*$/i, ""));
+        const url = location.href.split("#")[0].split("?")[0];
+        const record = {
+          id: "classroom-missed:" + url,
+          source: "google-classroom-missed",
+          sender: "Google Classroom",
+          subject: headingText || "Завдання Classroom",
+          assignmentTitle: headingText || "Завдання Classroom",
+          course: "Google Classroom",
+          assignmentDetails: "Позначено вручну як пропущене",
+          excerpt: "Позначено вручну як пропущене",
+          classroomUrl: url,
+          assignmentDetected: true,
+          missed: true,
+          score: null,
+          maxScore: null,
+          receivedAt: new Date().toISOString(),
+          firstSeen: new Date().toISOString(),
+          previewOnly: false
+        };
+        const saved = await chrome.storage.local.get(STORE_KEY);
+        const list = Array.isArray(saved[STORE_KEY]) ? saved[STORE_KEY] : [];
+        const map = new Map(list.map(item => [item.id, item]));
+        map.set(record.id, { ...(map.get(record.id) || {}), ...record });
+        await chrome.storage.local.set({ [STORE_KEY]: [...map.values()].slice(-MAX_ITEMS) });
+        button.textContent = "Додано до VOID STUDY ✓";
+        button.disabled = true;
+      });
+      document.body.appendChild(button);
+    }
+
     // Only accept an explicit earned/maximum score displayed on the open
     // assignment page. A bare number is never treated as a grade.
     const grade = gradeFromText(raw);
