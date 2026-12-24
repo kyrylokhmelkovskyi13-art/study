@@ -44,7 +44,7 @@ function normalizeGrade(item) {
 function loadTasks() {
   try {
     const value = JSON.parse(localStorage.getItem(TASK_KEY) || "[]");
-    return Array.isArray(value) ? value.filter(task => task && typeof task.id === "string" && typeof task.title === "string" && /^\\d{4}-\\d{2}-\\d{2}$/.test(task.date)) : [];
+    return Array.isArray(value) ? value.filter(task => task && typeof task.id === "string" && typeof task.title === "string" && /^\d{4}-\d{2}-\d{2}$/.test(task.date)) : [];
   } catch { return []; }
 }
 function saveTasks() {
@@ -114,19 +114,19 @@ function renderAssignments() {
   const pending = list.filter(item => item.missed !== true);
   const status = $("#assignmentStatus");
   if (status) status.textContent = pending.length
-    ? \`Знайдено звичайних завдань: \${pending.length}. Нагадування з пошти не підтверджує, чи роботу вже здано.\`
+    ? `Знайдено звичайних завдань: ${pending.length}. Нагадування з пошти не підтверджує, чи роботу вже здано.`
     : "Поки немає звичайних невиконаних завдань із повідомлень Classroom.";
   const linkFor = item => /^https:\/\/classroom\.google\.com\//i.test(item.classroomUrl || "")
-    ? \`<a class="assignment-open-link" href="\${escapeHtml(item.classroomUrl)}" target="_blank" rel="noopener noreferrer">Відкрити завдання ↗</a>\`
+    ? `<a class="assignment-open-link" href="${escapeHtml(item.classroomUrl)}" target="_blank" rel="noopener noreferrer">Відкрити завдання ↗</a>`
     : "";
   const card = item => {
     const due = item.dueDate || parseDueDate(item.excerpt || "");
     const overdue = due && due < dateKey(new Date());
-    return \`<article class="assignment-card \${overdue ? "assignment-overdue" : ""}"><div class="assignment-card-head"><span>\${escapeHtml(item.course || "Google Classroom")}</span><b>\${due ? "До " + escapeHtml(due) : "Термін не вказано"}</b></div><h3>\${escapeHtml(item.assignmentTitle || item.subject || "Завдання Classroom")}</h3><p>\${escapeHtml(item.assignmentDetails || item.excerpt || "")}</p><small>\${overdue ? "Термін минув · перевір статус у Classroom" : "Статус здачі не підтверджено · перевір у Classroom"}</small>\${linkFor(item)}</article>\`;
+    return `<article class="assignment-card ${overdue ? "assignment-overdue" : ""}"><div class="assignment-card-head"><span>${escapeHtml(item.course || "Google Classroom")}</span><b>${due ? "До " + escapeHtml(due) : "Термін не вказано"}</b></div><h3>${escapeHtml(item.assignmentTitle || item.subject || "Завдання Classroom")}</h3><p>${escapeHtml(item.assignmentDetails || item.excerpt || "")}</p><small>${overdue ? "Термін минув · перевір статус у Classroom" : "Статус здачі не підтверджено · перевір у Classroom"}</small>${linkFor(item)}</article>`;
   };
   host.innerHTML = pending.length ? pending.map(card).join("") : '<div class="empty compact"><h3>Поки немає звичайних невиконаних завдань</h3><p>Вони з’являться після синхронізації Classroom.</p></div>';
   if (missedHost) {
-    missedHost.innerHTML = missed.length ? missed.map(item => \`<article class="assignment-card assignment-missed"><div class="assignment-card-head"><span>\${escapeHtml(item.course || "Google Classroom")}</span><button type="button" class="missed-delete-button" data-missed-delete="\${escapeHtml(item.id)}">Видалити</button></div><h3>\${escapeHtml(item.assignmentTitle || item.subject || "Завдання Classroom")}</h3><p>\${escapeHtml(item.assignmentDetails || item.excerpt || "Позначено вручну як невиконане")}</p><small>Твоє особисте позначення · не змінює статус у Classroom</small>\${linkFor(item)}</article>\`).join("") : '<div class="empty compact"><h3>Тут поки порожньо</h3><p>Натисни «Позначити поточне завдання як пропущене» у розширенні — воно з’явиться тут.</p></div>';
+    missedHost.innerHTML = missed.length ? missed.map(item => `<article class="assignment-card assignment-missed"><div class="assignment-card-head"><span>${escapeHtml(item.course || "Google Classroom")}</span><button type="button" class="missed-delete-button" data-missed-delete="${escapeHtml(item.id)}">Видалити</button></div><h3>${escapeHtml(item.assignmentTitle || item.subject || "Завдання Classroom")}</h3><p>${escapeHtml(item.assignmentDetails || item.excerpt || "Позначено вручну як невиконане")}</p><small>Твоє особисте позначення · не змінює статус у Classroom</small>${linkFor(item)}</article>`).join("") : '<div class="empty compact"><h3>Тут поки порожньо</h3><p>Натисни «Позначити поточне завдання як пропущене» у розширенні — воно з’явиться тут.</p></div>';
     missedHost.querySelectorAll("[data-missed-delete]").forEach(button => button.addEventListener("click", () => {
       const id = button.dataset.missedDelete;
       if (!id || !confirm("Видалити це завдання зі списку позначених?")) return;
@@ -355,7 +355,7 @@ $("#importFile").addEventListener("change", async event => {
     const normalized = importedGrades.map(normalizeGrade);
     if (normalized.length > 5000 || normalized.some(g => !g || !g.subject || !g.title)) throw new Error("Invalid grades");
     const importedTasks = isLegacy ? [] : (Array.isArray(parsed.tasks) ? parsed.tasks : []);
-    if (importedTasks.length > 2000 || importedTasks.some(t => !t || typeof t.title !== "string" || !/^\\d{4}-\\d{2}-\\d{2}$/.test(t.date))) throw new Error("Invalid tasks");
+    if (importedTasks.length > 2000 || importedTasks.some(t => !t || typeof t.title !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(t.date))) throw new Error("Invalid tasks");
     const importedMail = isLegacy ? [] : (Array.isArray(parsed.classroomItems) ? parsed.classroomItems : []);
     if (importedMail.length > 5000) throw new Error("Invalid mail archive");
     if (!confirm("Імпортувати резервну копію? Поточні оцінки, завдання та локальний архів Classroom буде замінено.")) return;
