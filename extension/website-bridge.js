@@ -26,6 +26,14 @@
 
   window.addEventListener("message", event => {
     if (event.source !== window || event.origin !== window.location.origin) return;
+    if (event.data?.type === "VOID_STUDY_DELETE_ITEM" && typeof event.data.itemId === "string") {
+      (async () => {
+        const result = await chrome.storage.local.get(STORE_KEY);
+        const items = Array.isArray(result[STORE_KEY]) ? result[STORE_KEY] : [];
+        await chrome.storage.local.set({ [STORE_KEY]: items.filter(item => item.id !== event.data.itemId) });
+      })();
+      return;
+    }
     if (event.data?.type !== "VOID_STUDY_SYNC_REQUEST") return;
     sendSnapshot("VOID_STUDY_SYNC_RESPONSE", event.data.requestId);
   });
