@@ -215,6 +215,43 @@
     });
   }
 
+  chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+    if (message?.type !== "VOID_STUDY_MARK_MISSED") return;
+    (async () => {
+      if (!isAssignmentDetailPage()) {
+        sendResponse({ ok: false, error: "Відкрий конкретне завдання Classroom, а не список курсів." });
+        return;
+      }
+      const heading = clean(document.querySelector('h1,[role="heading"][aria-level="1"],h2')?.innerText || "");
+      const url = location.href.split("#")[0].split("?")[0];
+      const record = {
+        id: "classroom-missed:" + url,
+        source: "google-classroom-missed",
+        sender: "Google Classroom",
+        subject: heading || "Завдання Classroom",
+        assignmentTitle: heading || "Завдання Classroom",
+        course: clean(document.querySelector('a[href*="/c/"]')?.innerText || "Google Classroom"),
+        assignmentDetails: "Позначено вручну як пропущене",
+        excerpt: "Позначено вручну як пропущене",
+        classroomUrl: url,
+        assignmentDetected: true,
+        missed: true,
+        score: null,
+        maxScore: null,
+        receivedAt: new Date().toISOString(),
+        firstSeen: new Date().toISOString(),
+        previewOnly: false
+      };
+      const saved = await chrome.storage.local.get(STORE_KEY);
+      const list = Array.isArray(saved[STORE_KEY]) ? saved[STORE_KEY] : [];
+      const map = new Map(list.map(item => [item.id, item]));
+      map.set(record.id, { ...(map.get(record.id) || {}), ...record });
+      await chrome.storage.local.set({ [STORE_KEY]: [...map.values()].slice(-MAX_ITEMS) });
+      sendResponse({ ok: true });
+    })().catch(() => sendResponse({ ok: false, error: "Не вдалося зберегти завдання локально." }));
+    return true;
+  });
+
   async function scan() {
     if (isAssignmentDetailPage()) { await scanAssignmentDetail(); return; }
     if(!isAllTasksPage()) return;
