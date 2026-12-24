@@ -113,7 +113,11 @@ function renderAssignments() {
   host.innerHTML = list.length ? list.map(item => {
     const due = item.dueDate || parseDueDate(item.excerpt || "");
     const overdue = due && due < dateKey(new Date());
-    return `<article class="assignment-card ${overdue ? "assignment-overdue" : ""}"><div class="assignment-card-head"><span>${escapeHtml(item.course || "Google Classroom")}</span><b>${due ? "До " + escapeHtml(due) : "Термін не вказано"}</b></div><h3>${escapeHtml(item.assignmentTitle || item.subject || "Завдання Classroom")}</h3><p>${escapeHtml(item.assignmentDetails || item.excerpt || "")}</p><small>${overdue ? "Термін минув · перевір статус у Classroom" : "Статус здачі не підтверджено · перевір у Classroom"}</small></article>`;
+    const missed = Boolean(item.missed);
+    const link = /^https:\/\/classroom\\.google\\.com\//i.test(item.classroomUrl || "")
+      ? `<a class="assignment-open-link" href="${escapeHtml(item.classroomUrl)}" target="_blank" rel="noopener noreferrer">Відкрити завдання ↗</a>`
+      : "";
+    return `<article class="assignment-card ${overdue ? "assignment-overdue" : ""}"><div class="assignment-card-head"><span>${escapeHtml(item.course || "Google Classroom")}</span><b>${missed ? "ПРОПУЩЕНО" : due ? "До " + escapeHtml(due) : "Термін не вказано"}</b></div><h3>${escapeHtml(item.assignmentTitle || item.subject || "Завдання Classroom")}</h3><p>${escapeHtml(item.assignmentDetails || item.excerpt || "")}</p><small>${missed ? "Позначено тобою як пропущене" : overdue ? "Термін минув · перевір статус у Classroom" : "Статус здачі не підтверджено · перевір у Classroom"}</small>${link}</article>`;
   }).join("") : '<div class="empty compact"><h3>Поки немає завдань</h3><p>Коли розширення побачить лист із завданням Classroom, воно з’явиться тут.</p></div>';
 }
 function mergeClassroomItems(items) {
