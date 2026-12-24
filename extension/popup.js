@@ -4,6 +4,31 @@ const exportButton = document.getElementById("exportButton");
 
 function setStatus(message) { status.textContent = message; }
 
+const missedButton = document.getElementById("missedButton");
+missedButton.addEventListener("click", async () => {
+  missedButton.disabled = true;
+  setStatus("Перевіряю відкриту вкладку Classroom…");
+  try {
+    const [tab] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
+    if (!tab?.id || !/^https:\/\/classroom\.google\.com\//i.test(tab.url || "")) {
+      setStatus("Спочатку відкрий конкретне завдання в Google Classroom.");
+      return;
+    }
+    const response = await chrome.tabs.sendMessage(tab.id, { type: "VOID_STUDY_MARK_MISSED" });
+    if (!response?.ok) {
+      setStatus(response?.error || "Не вдалося позначити завдання. Онови сторінку Classroom і спробуй ще раз.");
+      return;
+    }
+    setStatus("Завдання додано як пропущене. Відкрий VOID STUDY та синхронізуй Classroom.");
+    await refresh();
+  } catch {
+    setStatus("Скрипт не підключений до цієї сторінки. Онови вкладку Classroom і повтори.");
+  } finally {
+    missedButton.disabled = false;
+  }
+});
+
+
 async function refresh() {
   const data = await chrome.storage.local.get([STORE_KEY, "voidStudyMailLastScan"]);
   const items = Array.isArray(data[STORE_KEY]) ? data[STORE_KEY] : [];
